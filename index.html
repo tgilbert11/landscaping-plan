@@ -94,62 +94,54 @@
     }
 
     function normalizeExplicitIconPath(rawIcon) {
-      if (isDisabledIconValue(rawIcon)) return [];
+      if (isDisabledIconValue(rawIcon)) return null;
       const cleaned = norm(rawIcon).replace(/\\/g, "/").replace(/^\/+/, "");
-      if (/^https?:\/\//i.test(cleaned)) return [cleaned];
-
+      if (/^https?:\/\//i.test(cleaned)) return cleaned;
       const withoutDir = cleaned.startsWith(`${ICON_DIR}/`)
         ? cleaned.slice(ICON_DIR.length + 1)
         : cleaned;
-
-      if (/\.(svg|png|webp|jpe?g|gif)$/i.test(withoutDir)) {
-        return [`${ICON_DIR}/${withoutDir}`];
-      }
-      return [
-        `${ICON_DIR}/${withoutDir}.svg`,
-        `${ICON_DIR}/${withoutDir}.png`,
-        `${ICON_DIR}/${withoutDir}.webp`
-      ];
+      return /\.(svg|png|webp|jpe?g|gif)$/i.test(withoutDir)
+        ? `${ICON_DIR}/${withoutDir}`
+        : `${ICON_DIR}/${withoutDir}.svg`;
     }
 
-    function candidateIconUrls(species, explicitIcon = "") {
-      const urls = [...normalizeExplicitIconPath(explicitIcon)];
-
+    function candidateFallbackUrls(species) {
       const lower = norm(species).toLowerCase().replace(/[’'"“”]/g, "");
       const bases = new Set();
       if (ICON_ALIASES[lower]) bases.add(ICON_ALIASES[lower]);
       const slug = toKebabSlug(species);
       if (slug) bases.add(slug);
-
-      for (const b of bases) {
-        urls.push(`${ICON_DIR}/${b}.svg`, `${ICON_DIR}/${b}.png`, `${ICON_DIR}/${b}.webp`);
-      }
-      return [...new Set(urls)];
+      return [...bases].map((b) => `${ICON_DIR}/${b}.svg`);
     }
 
     function probeImage(url) {
       return new Promise((resolve) => {
         const img = new Image();
+        img.decoding = "async";
         img.onload = () => resolve(url);
         img.onerror = () => resolve(null);
         img.src = url;
       });
     }
 
-    async function resolveSpeciesIconUrl(species, explicitIcon = "") {
-      const safeIcon = isDisabledIconValue(explicitIcon) ? "" : norm(explicitIcon).toLowerCase();
-      const cacheKey = `${safeIcon}|${toKebabSlug(species)}`;
-      if (iconUrlCache.has(cacheKey)) return iconUrlCache.get(cacheKey);
-
-      for (const url of candidateIconUrls(species, safeIcon)) {
-        const found = await probeImage(url);
-        if (found) {
-          iconUrlCache.set(cacheKey, found);
-          return found;
-        }
+    async function resolveUniqueIconUrl(species, explicitIcon) {
+      const explicitUrl = normalizeExplicitIconPath(explicitIcon);
+      if (explicitUrl) {
+        // Fast path: use explicit filename immediately; fall back to default.svg on error
+        return explicitUrl;
       }
-      iconUrlCache.set(cacheKey, DEFAULT_ICON_URL);
-      return DEFAULT_ICON_URL;
+
+      const key = `slug:${toKebabSlug(species)}`;
+      if (iconUrlCache.has(key)) return iconUrlCache.get(key);
+
+      const candidates = candidateFallbackUrls(species);
+      const promise = (async () => {
+        const results = await Promise.all(candidates.map(probeImage));
+        return results.find(Boolean) || DEFAULT_ICON_URL;
+      })();
+
+      iconUrlCache.set(key, promise);
+      return promise;
     }
 
     function findHeaderRow(rows) {
@@ -192,12 +184,19 @@
       return Math.max(4, Math.min(2000, meters / mpp));
     }
 
+    function buildIconHtml(entry) {
+      const onErr = entry.iconUrl !== DEFAULT_ICON_URL
+        ? ` onerror="this.onerror=null;this.src='${DEFAULT_ICON_URL}'"`
+        : "";
+      return `<img class="plant-sprite-img" src="${esc(entry.iconUrl)}" alt="${esc(entry.alt)}" loading="eager" decoding="async"${onErr} />`;
+    }
+
     function applyMarkerSize(entry) {
       const px = metersToPixelsAtLat(entry.diameterMeters, entry.lat, map.getZoom());
       const half = px / 2;
       entry.marker.setIcon(L.divIcon({
         className: "plant-sprite-wrap",
-        html: `<img class="plant-sprite-img" src="${esc(entry.iconUrl)}" alt="${esc(entry.alt)}" />`,
+        html: buildIconHtml(entry),
         iconSize: [px, px],
         iconAnchor: [half, half]
       }));
@@ -261,6 +260,7 @@
       const iconIdx = findIconCol(headers);
       let plotted = 0;
       let skipped = 0;
+      const pendingLookups = [];
 
       for (const raw of rows.slice(hIdx + 1)) {
         const cells = raw.map(norm);
@@ -270,18 +270,35 @@
         const species = spIdx >= 0 ? cells[spIdx] : "";
         const explicitIcon = iconIdx >= 0 ? cells[iconIdx] : "";
         const diameterMeters = parseDiameterMeters(cells, headers);
-        const iconUrl = await resolveSpeciesIconUrl(species, explicitIcon);
 
         const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
         const popup = buildPopup(headers, cells);
         if (popup) marker.bindPopup(popup);
 
-        const entry = { marker, lat: pt.lat, alt: species || "plant", diameterMeters, iconUrl };
+        const entry = {
+          marker,
+          lat: pt.lat,
+          alt: species || "plant",
+          diameterMeters,
+          iconUrl: DEFAULT_ICON_URL
+        };
         plantEntries.push(entry);
         applyMarkerSize(entry);
+
+        pendingLookups.push(
+          resolveUniqueIconUrl(species, explicitIcon).then((url) => {
+            if (url !== entry.iconUrl) {
+              entry.iconUrl = url;
+              applyMarkerSize(entry);
+            }
+          })
+        );
+
         bounds.push([pt.lat, pt.lon]);
         plotted++;
       }
+
+      Promise.all(pendingLookups).catch(() => {});
       return { plotted, skipped };
     }
 
