@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Landscaping Map Viewer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #map { width: 100%; height: 100%; }
+    #status {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+    }
+    .plant-label {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #0d6efd;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font: 700 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Loading TSV files…</div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const PLANTS_TSV = "tab-separated.tsv";
+    const AREAS_TSV = "tsv-areas.tsv";
+
+    const map = L.map("map", {
+      center: [37.2506, -122.127375],
+      zoom: 19,
+      maxZoom: 22
+    });
+
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxNativeZoom: 19, maxZoom: 22, attribution: "Tiles &copy; Esri" }
+    ).addTo(map);
+
+    const areasLayer = L.layerGroup().addTo(map);
+    const plantsLayer = L.layerGroup().addTo(map);
+    const statusEl = document.getElementById("status");
+    const bounds = [];
+
+    const norm = (v) => String(v ?? "").replace(/^\uFEFF/, "").trim();
+    const esc = (s) => String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function findHeaderRow(rows) {
+      const keys = ["species", "taxon", "plant", "name", "lat", "latitude", "lon", "lng", "longitude", "geom_4326_geojson", "geojson"];
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
+      }
+      return 0;
+    }
+
+    function findCol(headers, names) {
+      return headers.findIndex((h) => names.includes(h.toLowerCase()));
+    }
+
+    function parseGeoJson(cells, headers) {
+      let idx = findCol(headers, ["geom_4326_geojson", "geojson", "geometry", "geom"]);
+      if (idx < 0) idx = cells.findIndex((c) => c.startsWith("{") && c.includes('"coordinates"'));
+      if (idx < 0 || !cells[idx]) return null;
+      try {
+        const obj = JSON.parse(cells[idx]);
+        if (obj?.type === "Feature" && obj.geometry) return obj.geometry;
+        if (obj?.type && obj.coordinates) return obj;
+      } catch { return null; }
+      return null;
+    }
+
+    function parseLatLon(cells, headers) {
+      const pairIdx = findCol(headers, ["lat, lon", "lat,lon", "coords", "coordinates", "gps"]);
+      if (pairIdx >= 0 && cells[pairIdx]) {
+        const m = cells[pairIdx].replace(/[()°]/g, "").match(/([+-]?\d+\.\d+)\s*[,;\s]+\s*([+-]?\d+\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+      }
+      const latIdx = findCol(headers, ["lat", "latitude", "y"]);
+      const lonIdx = findCol(headers, ["lon", "lng", "long", "longitude", "x"]);
+      if (latIdx >= 0 && lonIdx >= 0) {
+        const lat = parseFloat(cells[latIdx].replace(/[°]/g, ""));
+        const lon = parseFloat(cells[lonIdx].replace(/[°]/g, ""));
+        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
+      }
+      return null;
+    }
+
+    function buildPopup(headers, cells) {
+      const rows = headers
+        .map((h, i) => [h || `Col ${i + 1}`, cells[i] || ""])
+        .filter(([k, v]) => v && !(k.toLowerCase().includes("geojson") && v.length > 200))
+        .map(([k, v]) => `<tr><th style="text-align:left;padding-right:8px">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+        .join("");
+      return rows ? `<table>${rows}</table>` : "";
+    }
+
+    function loadAreas(text) {
+      const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
+      const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
+      if (!rows.length) return 0;
+
+      const hIdx = findHeaderRow(rows);
+      const headers = rows[hIdx].map(norm);
+      let count = 0;
+
+      for (const raw of rows.slice(hIdx + 1)) {
+        const cells = raw.map(norm);
+        const geom = parseGeoJson(cells, headers);
+        if (!geom) continue;
+
+        const layer = geom.type === "LineString"
+          ? L.polyline(geom.coordinates.map(([lon, lat]) => [lat, lon]), {
+              color: "#f97316", weight: 3, dashArray: "6,4", fill: false
+            })
+          : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
+              style: { color: "#38bdf8", weight: 2, fillColor: "#20c997", fillOpacity: 0.25 }
+            });
+
+        const html = buildPopup(headers, cells);
+        if (html) layer.bindPopup(html);
+        layer.addTo(areasLayer);
+
+        const b = layer.getBounds?.();
+        if (b && b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
+        count++;
+      }
+      return count;
+    }
+
+    function loadPlants(text) {
+      const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
+      const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
+      if (!rows.length) return 0;
+
+      const hIdx = findHeaderRow(rows);
+      const headers = rows[hIdx].map(norm);
+      const spIdx = findCol(headers, ["species", "taxon", "plant", "name"]);
+      let count = 0;
+
+      for (const raw of rows.slice(hIdx + 1)) {
+        const cells = raw.map(norm);
+        const pt = parseLatLon(cells, headers);
+        if (!pt) continue;
+
+        const label = (spIdx >= 0 ? cells[spIdx] : "")
+          .split(/[\s\-_/]+/).filter(Boolean).map((w) => w[0]?.toUpperCase() || "").join("") || "•";
+
+        const marker = L.marker([pt.lat, pt.lon], {
+          icon: L.divIcon({
+            className: "",
+            html: `<span class="plant-label">${esc(label)}</span>`,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          })
+        }).addTo(plantsLayer);
+
+        const html = buildPopup(headers, cells);
+        if (html) marker.bindPopup(html);
+        bounds.push([pt.lat, pt.lon]);
+        count++;
+      }
+      return count;
+    }
+
+    async function fetchTsv(path) {
+      const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+      return res.text();
+    }
+
+    (async () => {
+      const notes = [];
+      try {
+        notes.push(`${loadAreas(await fetchTsv(AREAS_TSV))} areas/lines`);
+      } catch (e) {
+        notes.push(e.message);
+      }
+      try {
+        notes.push(`${loadPlants(await fetchTsv(PLANTS_TSV))} plants`);
+      } catch (e) {
+        notes.push(e.message);
+      }
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 20 });
+      statusEl.textContent = notes.join(" · ");
+    })();
+  </script>
+</body>
+</html>
