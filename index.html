@@ -8,18 +8,43 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #map { width: 100%; height: 100%; }
-    #status {
+    #map.no-basemap { background: #e6e6e6; }
+    #hud {
       position: fixed;
       top: 10px;
       left: 10px;
       z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 90vw;
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+    }
+    #status, .hud-panel {
       background: rgba(255, 255, 255, 0.94);
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       padding: 6px 10px;
-      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #0f172a;
-      max-width: 90vw;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .hud-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-group strong { font-weight: 600; }
+    .hud-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
     }
     .plant-sprite-wrap { background: transparent; border: none; }
     .plant-sprite-img {
@@ -33,7 +58,22 @@
   </style>
 </head>
 <body>
-  <div id="status">Loading TSV files…</div>
+  <div id="hud">
+    <div id="status">Loading TSV files…</div>
+    <div class="hud-panel">
+      <div class="hud-group" role="radiogroup" aria-label="Basemap">
+        <strong>Basemap:</strong>
+        <label><input type="radio" name="basemap" value="none" /> None</label>
+        <label><input type="radio" name="basemap" value="aerial" /> Aerial</label>
+        <label><input type="radio" name="basemap" value="osm" checked /> OSM</label>
+      </div>
+      <div class="hud-group" role="radiogroup" aria-label="Plant size mode">
+        <strong>Size:</strong>
+        <label><input type="radio" name="sizeMode" value="current" checked /> Current</label>
+        <label><input type="radio" name="sizeMode" value="full" /> Full Grown</label>
+      </div>
+    </div>
+  </div>
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -51,17 +91,46 @@
       maxZoom: 27
     });
 
-    L.tileLayer(
+    const osmLayer = L.tileLayer(
       "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       { maxNativeZoom: 19, maxZoom: 27, attribution: "&copy; OpenStreetMap contributors" }
     ).addTo(map);
 
+    const aerialLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxNativeZoom: 19, maxZoom: 27, attribution: "Tiles &copy; Esri" }
+    );
+
     const areasLayer = L.layerGroup().addTo(map);
     const plantsLayer = L.layerGroup().addTo(map);
+    const mapEl = document.getElementById("map");
     const statusEl = document.getElementById("status");
     const bounds = [];
     const plantEntries = [];
     const iconUrlCache = new Map();
+    let sizeMode = "current";
+
+    function applyBasemap(mode) {
+      map.removeLayer(osmLayer);
+      map.removeLayer(aerialLayer);
+      mapEl.classList.toggle("no-basemap", mode === "none");
+      if (mode === "osm") osmLayer.addTo(map);
+      if (mode === "aerial") aerialLayer.addTo(map);
+    }
+
+    document.querySelectorAll('input[name="basemap"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) applyBasemap(radio.value);
+      });
+    });
+
+    document.querySelectorAll('input[name="sizeMode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        sizeMode = radio.value;
+        for (const entry of plantEntries) applyMarkerSize(entry);
+      });
+    });
 
     const ICON_ALIASES = {
       "narrowleaf milkweed": "narrow-leaf-milkweed",
@@ -126,9 +195,7 @@
 
     async function resolveUniqueIconUrl(species, explicitIcon) {
       const explicitUrl = normalizeExplicitIconPath(explicitIcon);
-      if (explicitUrl) {
-        return explicitUrl;
-      }
+      if (explicitUrl) return explicitUrl;
 
       const key = `slug:${toKebabSlug(species)}`;
       if (iconUrlCache.has(key)) return iconUrlCache.get(key);
@@ -144,7 +211,7 @@
     }
 
     function findHeaderRow(rows) {
-      const keys = ["species", "latitude", "longitude", "current size (dia m)", "icon filename", "geom_4326_geojson"];
+      const keys = ["species", "latitude", "longitude", "current size (dia m)", "full size (dia m)", "icon filename", "geom_4326_geojson"];
       for (let i = 0; i < Math.min(rows.length, 15); i++) {
         if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
       }
@@ -166,16 +233,20 @@
       ]);
     }
 
-    function parseDiameterMeters(cells, headers) {
-      const currIdx = findCol(headers, ["current size (dia m)", "current_size_dia_m"]);
-      const fullIdx = findCol(headers, ["full size (dia m)", "full_size_dia_m"]);
-      for (const idx of [currIdx, fullIdx]) {
-        if (idx >= 0) {
-          const num = parseFloat(norm(cells[idx]).replace(/[^\d.+-]/g, ""));
-          if (Number.isFinite(num) && num > 0) return num;
-        }
-      }
-      return FALLBACK_DIAM_M;
+    function parseNumCol(cells, headers, names) {
+      const idx = findCol(headers, names);
+      if (idx < 0) return null;
+      const num = parseFloat(norm(cells[idx]).replace(/[^\d.+-]/g, ""));
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function parsePlantSizes(cells, headers) {
+      const current = parseNumCol(cells, headers, ["current size (dia m)", "current_size_dia_m"]);
+      const full = parseNumCol(cells, headers, ["full size (dia m)", "full_size_dia_m"]);
+      return {
+        current: current ?? full ?? FALLBACK_DIAM_M,
+        full: full ?? current ?? FALLBACK_DIAM_M
+      };
     }
 
     function metersToPixelsAtLat(meters, lat, zoom) {
@@ -191,7 +262,8 @@
     }
 
     function applyMarkerSize(entry) {
-      const px = metersToPixelsAtLat(entry.diameterMeters, entry.lat, map.getZoom());
+      const diameterMeters = sizeMode === "full" ? entry.fullDiamM : entry.currentDiamM;
+      const px = metersToPixelsAtLat(diameterMeters, entry.lat, map.getZoom());
       const half = px / 2;
       entry.marker.setIcon(L.divIcon({
         className: "plant-sprite-wrap",
@@ -268,7 +340,7 @@
 
         const species = spIdx >= 0 ? cells[spIdx] : "";
         const explicitIcon = iconIdx >= 0 ? cells[iconIdx] : "";
-        const diameterMeters = parseDiameterMeters(cells, headers);
+        const sizes = parsePlantSizes(cells, headers);
 
         const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
         const popup = buildPopup(headers, cells);
@@ -278,7 +350,8 @@
           marker,
           lat: pt.lat,
           alt: species || "plant",
-          diameterMeters,
+          currentDiamM: sizes.current,
+          fullDiamM: sizes.full,
           iconUrl: DEFAULT_ICON_URL
         };
         plantEntries.push(entry);
