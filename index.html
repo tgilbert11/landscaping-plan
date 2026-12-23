@@ -13,17 +13,15 @@
       top: 10px;
       left: 10px;
       z-index: 1000;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       padding: 6px 10px;
       font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
+      max-width: 90vw;
     }
-    .plant-sprite-wrap {
-      background: transparent;
-      border: none;
-    }
+    .plant-sprite-wrap { background: transparent; border: none; }
     .plant-sprite-img {
       display: block;
       width: 100%;
@@ -45,14 +43,11 @@
     const AREAS_TSV = "tsv-areas.tsv";
     const ICON_DIR = "icons";
     const DEFAULT_ICON_URL = `${ICON_DIR}/default.svg`;
-    const DEFAULT_DIAM_M = 0.6;
-    const MIN_ICON_PX = 14;
-    const MAX_ICON_PX = 320;
+    const FALLBACK_DIAM_M = 0.25;
 
-    // Max zoom bumped by 2 levels (25 -> 27)
     const map = L.map("map", {
-      center: [37.2506, -122.127375],
-      zoom: 19,
+      center: [37.2504, -122.1272],
+      zoom: 21,
       maxZoom: 27
     });
 
@@ -68,26 +63,16 @@
     const plantEntries = [];
     const iconUrlCache = new Map();
 
-    // Optional aliases for TSV names that differ slightly from your icons/*.svg filenames.
     const ICON_ALIASES = {
-      "foothill needle grass": "foothill-needlegrass",
-      "stipa lepida": "foothill-needlegrass",
-      "nassella lepida": "foothill-needlegrass",
-      "bush poppy": "bush-poppy",
-      "dendromecon rigida": "bush-poppy",
-      "golden yarrow": "golden-yarrow",
-      "eriophyllum confertiflorum": "golden-yarrow",
-      "ruby chalice clarkia": "ruby-chalice-clarkia",
-      "clarkia rubicunda": "ruby-chalice-clarkia",
-      "wood rose": "wood-rose",
-      "rosa gymnocarpa": "wood-rose",
-      "ocean spray": "ocean-spray",
-      "holodiscus discolor": "ocean-spray",
-      "narrow leaf milkweed": "narrow-leaf-milkweed",
+      "narrowleaf milkweed": "narrow-leaf-milkweed",
       "narrow-leaf milkweed": "narrow-leaf-milkweed",
-      "asclepias fascicularis": "narrow-leaf-milkweed",
+      "foothill needle grass": "foothill-needlegrass",
+      "bush poppy": "bush-poppy",
+      "golden yarrow": "golden-yarrow",
+      "ruby chalice clarkia": "ruby-chalice-clarkia",
       "white pitcher sage": "white-pitcher-sage",
-      "lepechinia calycina": "white-pitcher-sage"
+      "wood rose": "wood-rose",
+      "ocean spray": "ocean-spray"
     };
 
     const norm = (v) => String(v ?? "").replace(/^\uFEFF/, "").trim();
@@ -95,33 +80,51 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+    function isDisabledIconValue(val) {
+      const lower = norm(val).toLowerCase();
+      return !lower || ["no", "none", "null", "n/a", "na", "-"].includes(lower);
+    }
+
     function toKebabSlug(raw) {
       return norm(raw)
         .toLowerCase()
-        .replace(/['’]/g, "")
+        .replace(/[’'"“”]/g, "")
         .replace(/[^\p{L}\p{N}]+/gu, "-")
         .replace(/^-+|-+$/g, "");
     }
 
-    function candidateIconUrls(species, commonName = "") {
-      const candidates = new Set();
-      const addBase = (base) => {
-        if (!base) return;
-        candidates.add(`${ICON_DIR}/${base}.svg`);
-        candidates.add(`${ICON_DIR}/${base}.png`);
-        candidates.add(`${ICON_DIR}/${base}.webp`);
-      };
+    function normalizeExplicitIconPath(rawIcon) {
+      if (isDisabledIconValue(rawIcon)) return [];
+      const cleaned = norm(rawIcon).replace(/\\/g, "/").replace(/^\/+/, "");
+      if (/^https?:\/\//i.test(cleaned)) return [cleaned];
 
-      for (const label of [commonName, species]) {
-        const lower = norm(label).toLowerCase();
-        if (ICON_ALIASES[lower]) addBase(ICON_ALIASES[lower]);
-        const slug = toKebabSlug(label);
-        addBase(slug);
-        addBase(slug.replace(/-grass\b/g, "grass"));
-        addBase(slug.replace(/s\b/g, ""));
+      const withoutDir = cleaned.startsWith(`${ICON_DIR}/`)
+        ? cleaned.slice(ICON_DIR.length + 1)
+        : cleaned;
+
+      if (/\.(svg|png|webp|jpe?g|gif)$/i.test(withoutDir)) {
+        return [`${ICON_DIR}/${withoutDir}`];
       }
+      return [
+        `${ICON_DIR}/${withoutDir}.svg`,
+        `${ICON_DIR}/${withoutDir}.png`,
+        `${ICON_DIR}/${withoutDir}.webp`
+      ];
+    }
 
-      return [...candidates];
+    function candidateIconUrls(species, explicitIcon = "") {
+      const urls = [...normalizeExplicitIconPath(explicitIcon)];
+
+      const lower = norm(species).toLowerCase().replace(/[’'"“”]/g, "");
+      const bases = new Set();
+      if (ICON_ALIASES[lower]) bases.add(ICON_ALIASES[lower]);
+      const slug = toKebabSlug(species);
+      if (slug) bases.add(slug);
+
+      for (const b of bases) {
+        urls.push(`${ICON_DIR}/${b}.svg`, `${ICON_DIR}/${b}.png`, `${ICON_DIR}/${b}.webp`);
+      }
+      return [...new Set(urls)];
     }
 
     function probeImage(url) {
@@ -133,28 +136,24 @@
       });
     }
 
-    async function resolveSpeciesIconUrl(species, commonName = "") {
-      const cacheKey = `${norm(species).toLowerCase()}|${norm(commonName).toLowerCase()}`;
+    async function resolveSpeciesIconUrl(species, explicitIcon = "") {
+      const safeIcon = isDisabledIconValue(explicitIcon) ? "" : norm(explicitIcon).toLowerCase();
+      const cacheKey = `${safeIcon}|${toKebabSlug(species)}`;
       if (iconUrlCache.has(cacheKey)) return iconUrlCache.get(cacheKey);
 
-      for (const url of candidateIconUrls(species, commonName)) {
+      for (const url of candidateIconUrls(species, safeIcon)) {
         const found = await probeImage(url);
         if (found) {
           iconUrlCache.set(cacheKey, found);
           return found;
         }
       }
-
       iconUrlCache.set(cacheKey, DEFAULT_ICON_URL);
       return DEFAULT_ICON_URL;
     }
 
     function findHeaderRow(rows) {
-      const keys = [
-        "species", "taxon", "plant", "name", "common name", "common_name",
-        "current size (dia m)", "lat", "latitude", "lon", "lng", "longitude",
-        "geom_4326_geojson", "geojson"
-      ];
+      const keys = ["species", "latitude", "longitude", "current size (dia m)", "icon filename", "geom_4326_geojson"];
       for (let i = 0; i < Math.min(rows.length, 15); i++) {
         if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
       }
@@ -162,34 +161,35 @@
     }
 
     function findCol(headers, names) {
-      const lowerHeaders = headers.map((h) => h.toLowerCase());
-      for (const name of names) {
-        const idx = lowerHeaders.indexOf(name);
+      const lower = headers.map((h) => h.toLowerCase());
+      for (const n of names) {
+        const idx = lower.indexOf(n);
         if (idx >= 0) return idx;
       }
       return -1;
     }
 
-    function parseDiameterMeters(cells, headers) {
-      const idx = findCol(headers, [
-        "current size (dia m)",
-        "current size(dia m)",
-        "current_size_dia_m",
-        "size (dia m)",
-        "dia m",
-        "diameter_m"
+    function findIconCol(headers) {
+      return findCol(headers, [
+        "icon filename", "icon_filename", "icon file", "icon_file", "icon"
       ]);
-      if (idx < 0) return DEFAULT_DIAM_M;
-      const cleaned = norm(cells[idx]).replace(/[^\d.+-]/g, "");
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) && num > 0 ? num : DEFAULT_DIAM_M;
+    }
+
+    function parseDiameterMeters(cells, headers) {
+      const currIdx = findCol(headers, ["current size (dia m)", "current_size_dia_m"]);
+      const fullIdx = findCol(headers, ["full size (dia m)", "full_size_dia_m"]);
+      for (const idx of [currIdx, fullIdx]) {
+        if (idx >= 0) {
+          const num = parseFloat(norm(cells[idx]).replace(/[^\d.+-]/g, ""));
+          if (Number.isFinite(num) && num > 0) return num;
+        }
+      }
+      return FALLBACK_DIAM_M;
     }
 
     function metersToPixelsAtLat(meters, lat, zoom) {
-      const latRad = (lat * Math.PI) / 180;
-      const metersPerPixel = (156543.03392 * Math.cos(latRad)) / Math.pow(2, zoom);
-      const px = meters / metersPerPixel;
-      return Math.max(MIN_ICON_PX, Math.min(MAX_ICON_PX, Math.round(px)));
+      const mpp = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
+      return Math.max(4, Math.min(2000, meters / mpp));
     }
 
     function applyMarkerSize(entry) {
@@ -203,32 +203,13 @@
       }));
     }
 
-    function parseGeoJson(cells, headers) {
-      let idx = findCol(headers, ["geom_4326_geojson", "geojson", "geometry", "geom"]);
-      if (idx < 0) idx = cells.findIndex((c) => c.startsWith("{") && c.includes('"coordinates"'));
-      if (idx < 0 || !cells[idx]) return null;
-      try {
-        const obj = JSON.parse(cells[idx]);
-        if (obj?.type === "Feature" && obj.geometry) return obj.geometry;
-        if (obj?.type && obj.coordinates) return obj;
-      } catch { return null; }
-      return null;
-    }
-
     function parseLatLon(cells, headers) {
-      const pairIdx = findCol(headers, ["lat, lon", "lat,lon", "coords", "coordinates", "gps"]);
-      if (pairIdx >= 0 && cells[pairIdx]) {
-        const m = cells[pairIdx].replace(/[()°]/g, "").match(/([+-]?\d+\.\d+)\s*[,;\s]+\s*([+-]?\d+\.\d+)/);
-        if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
-      }
-      const latIdx = findCol(headers, ["lat", "latitude", "y"]);
-      const lonIdx = findCol(headers, ["lon", "lng", "long", "longitude", "x"]);
-      if (latIdx >= 0 && lonIdx >= 0) {
-        const lat = parseFloat(cells[latIdx].replace(/[°]/g, ""));
-        const lon = parseFloat(cells[lonIdx].replace(/[°]/g, ""));
-        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
-      }
-      return null;
+      const latIdx = findCol(headers, ["latitude", "lat", "y"]);
+      const lonIdx = findCol(headers, ["longitude", "lon", "lng", "x"]);
+      if (latIdx < 0 || lonIdx < 0) return null;
+      const lat = parseFloat(norm(cells[latIdx]));
+      const lon = parseFloat(norm(cells[lonIdx]));
+      return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
     }
 
     function buildPopup(headers, cells) {
@@ -244,16 +225,16 @@
       const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
       const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
       if (!rows.length) return 0;
-
       const hIdx = findHeaderRow(rows);
       const headers = rows[hIdx].map(norm);
       let count = 0;
 
       for (const raw of rows.slice(hIdx + 1)) {
         const cells = raw.map(norm);
-        const geom = parseGeoJson(cells, headers);
-        if (!geom) continue;
-
+        const rawJson = cells.find((c) => c.startsWith("{") && c.includes('"coordinates"'));
+        if (!rawJson) continue;
+        let geom;
+        try { geom = JSON.parse(rawJson); } catch { continue; }
         const layer = geom.type === "LineString"
           ? L.polyline(geom.coordinates.map(([lon, lat]) => [lat, lon]), {
               color: "#f97316", weight: 3, dashArray: "6,4", fill: false
@@ -261,11 +242,7 @@
           : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
               style: { color: "#38bdf8", weight: 2, fillColor: "#20c997", fillOpacity: 0.25 }
             });
-
-        const html = buildPopup(headers, cells);
-        if (html) layer.bindPopup(html);
         layer.addTo(areasLayer);
-
         const b = layer.getBounds?.();
         if (b && b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
         count++;
@@ -276,42 +253,36 @@
     async function loadPlants(text) {
       const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
       const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
-      if (!rows.length) return 0;
+      if (!rows.length) return { plotted: 0, skipped: 0 };
 
       const hIdx = findHeaderRow(rows);
       const headers = rows[hIdx].map(norm);
       const spIdx = findCol(headers, ["species", "taxon", "plant", "name"]);
-      const commonIdx = findCol(headers, ["common name", "common_name", "common"]);
-      let count = 0;
+      const iconIdx = findIconCol(headers);
+      let plotted = 0;
+      let skipped = 0;
 
       for (const raw of rows.slice(hIdx + 1)) {
         const cells = raw.map(norm);
         const pt = parseLatLon(cells, headers);
-        if (!pt) continue;
+        if (!pt) { skipped++; continue; }
 
         const species = spIdx >= 0 ? cells[spIdx] : "";
-        const commonName = commonIdx >= 0 ? cells[commonIdx] : "";
+        const explicitIcon = iconIdx >= 0 ? cells[iconIdx] : "";
         const diameterMeters = parseDiameterMeters(cells, headers);
-        const iconUrl = await resolveSpeciesIconUrl(species, commonName);
+        const iconUrl = await resolveSpeciesIconUrl(species, explicitIcon);
 
         const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
-        const html = buildPopup(headers, cells);
-        if (html) marker.bindPopup(html);
+        const popup = buildPopup(headers, cells);
+        if (popup) marker.bindPopup(popup);
 
-        const entry = {
-          marker,
-          lat: pt.lat,
-          alt: commonName || species || "plant",
-          diameterMeters,
-          iconUrl
-        };
+        const entry = { marker, lat: pt.lat, alt: species || "plant", diameterMeters, iconUrl };
         plantEntries.push(entry);
         applyMarkerSize(entry);
-
         bounds.push([pt.lat, pt.lon]);
-        count++;
+        plotted++;
       }
-      return count;
+      return { plotted, skipped };
     }
 
     map.on("zoomend", () => {
@@ -332,11 +303,12 @@
         notes.push(e.message);
       }
       try {
-        notes.push(`${await loadPlants(await fetchTsv(PLANTS_TSV))} plants`);
+        const { plotted, skipped } = await loadPlants(await fetchTsv(PLANTS_TSV));
+        notes.push(`${plotted} plants (${skipped} no GPS)`);
       } catch (e) {
         notes.push(e.message);
       }
-      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 20 });
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 22 });
       statusEl.textContent = notes.join(" · ");
     })();
   </script>
