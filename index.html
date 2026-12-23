@@ -20,16 +20,17 @@
       font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
     }
-    .plant-label {
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid #0d6efd;
-      border-radius: 3px;
-      padding: 1px 4px;
-      font: 700 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #0f172a;
-      white-space: nowrap;
-      transform: translate(-50%, -50%);
-      display: inline-block;
+    .plant-sprite-wrap {
+      background: transparent;
+      border: none;
+    }
+    .plant-sprite-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+      pointer-events: auto;
     }
   </style>
 </head>
@@ -42,30 +43,114 @@
   <script>
     const PLANTS_TSV = "tab-separated.tsv";
     const AREAS_TSV = "tsv-areas.tsv";
+    const ICON_DIR = "icons";
+    const DEFAULT_ICON_URL = `${ICON_DIR}/default.svg`;
 
     const map = L.map("map", {
       center: [37.2506, -122.127375],
       zoom: 19,
-      maxZoom: 22
+      maxZoom: 25
     });
 
     L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      { maxNativeZoom: 19, maxZoom: 22, attribution: "Tiles &copy; Esri" }
+      { maxNativeZoom: 19, maxZoom: 25, attribution: "Tiles &copy; Esri" }
     ).addTo(map);
 
     const areasLayer = L.layerGroup().addTo(map);
     const plantsLayer = L.layerGroup().addTo(map);
     const statusEl = document.getElementById("status");
     const bounds = [];
+    const plantEntries = [];
+    const iconUrlCache = new Map();
+
+    // Optional aliases for TSV names that differ slightly from your icons/*.svg filenames.
+    const ICON_ALIASES = {
+      "foothill needle grass": "foothill-needlegrass",
+      "stipa lepida": "foothill-needlegrass",
+      "nassella lepida": "foothill-needlegrass",
+      "bush poppy": "bush-poppy",
+      "dendromecon rigida": "bush-poppy",
+      "golden yarrow": "golden-yarrow",
+      "eriophyllum confertiflorum": "golden-yarrow",
+      "ruby chalice clarkia": "ruby-chalice-clarkia",
+      "clarkia rubicunda": "ruby-chalice-clarkia",
+      "wood rose": "wood-rose",
+      "rosa gymnocarpa": "wood-rose",
+      "ocean spray": "ocean-spray",
+      "holodiscus discolor": "ocean-spray",
+      "narrow leaf milkweed": "narrow-leaf-milkweed",
+      "narrow-leaf milkweed": "narrow-leaf-milkweed",
+      "asclepias fascicularis": "narrow-leaf-milkweed",
+      "white pitcher sage": "white-pitcher-sage",
+      "lepechinia calycina": "white-pitcher-sage"
+    };
 
     const norm = (v) => String(v ?? "").replace(/^\uFEFF/, "").trim();
     const esc = (s) => String(s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+    function toKebabSlug(raw) {
+      return norm(raw)
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function candidateIconUrls(species, commonName = "") {
+      const candidates = new Set();
+      const addBase = (base) => {
+        if (!base) return;
+        candidates.add(`${ICON_DIR}/${base}.svg`);
+        candidates.add(`${ICON_DIR}/${base}.png`);
+        candidates.add(`${ICON_DIR}/${base}.webp`);
+      };
+
+      for (const label of [commonName, species]) {
+        const lower = norm(label).toLowerCase();
+        if (ICON_ALIASES[lower]) addBase(ICON_ALIASES[lower]);
+        const slug = toKebabSlug(label);
+        addBase(slug);
+        // Also try dropping a trailing "s" or handling "needle-grass" -> "needlegrass"
+        addBase(slug.replace(/-grass\b/g, "grass"));
+        addBase(slug.replace(/s\b/g, ""));
+      }
+
+      return [...candidates];
+    }
+
+    function probeImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function resolveSpeciesIconUrl(species, commonName = "") {
+      const cacheKey = `${norm(species).toLowerCase()}|${norm(commonName).toLowerCase()}`;
+      if (iconUrlCache.has(cacheKey)) return iconUrlCache.get(cacheKey);
+
+      for (const url of candidateIconUrls(species, commonName)) {
+        const found = await probeImage(url);
+        if (found) {
+          iconUrlCache.set(cacheKey, found);
+          return found;
+        }
+      }
+
+      iconUrlCache.set(cacheKey, DEFAULT_ICON_URL);
+      return DEFAULT_ICON_URL;
+    }
+
     function findHeaderRow(rows) {
-      const keys = ["species", "taxon", "plant", "name", "lat", "latitude", "lon", "lng", "longitude", "geom_4326_geojson", "geojson"];
+      const keys = [
+        "species", "taxon", "plant", "name", "common name", "common_name",
+        "lat", "latitude", "lon", "lng", "longitude", "geom_4326_geojson", "geojson"
+      ];
       for (let i = 0; i < Math.min(rows.length, 15); i++) {
         if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
       }
@@ -74,6 +159,37 @@
 
     function findCol(headers, names) {
       return headers.findIndex((h) => names.includes(h.toLowerCase()));
+    }
+
+    function parseSizePx(cells, headers) {
+      const idx = findCol(headers, [
+        "size", "plant size", "plant_size", "diameter", "canopy",
+        "canopy_m", "width", "spread", "height", "scale"
+      ]);
+      const raw = idx >= 0 ? norm(cells[idx]).toLowerCase() : "";
+      const num = parseFloat(raw);
+      if (Number.isFinite(num) && num > 0) {
+        const px = num <= 10 ? 18 + num * 12 : num;
+        return Math.max(18, Math.min(96, Math.round(px)));
+      }
+      if (raw.includes("xl") || raw.includes("tree") || raw.includes("large")) return 52;
+      if (raw.includes("med") || raw.includes("shrub") || raw.includes("bush")) return 38;
+      if (raw.includes("sm") || raw.includes("plug") || raw.includes("seedling")) return 24;
+      return 32;
+    }
+
+    function getZoomScale(zoom) {
+      return Math.max(0.55, Math.min(2.2, Math.pow(1.18, zoom - 19)));
+    }
+
+    function applyMarkerSize(entry) {
+      const px = Math.max(14, Math.round(entry.baseSizePx * getZoomScale(map.getZoom())));
+      entry.marker.setIcon(L.divIcon({
+        className: "plant-sprite-wrap",
+        html: `<img class="plant-sprite-img" src="${esc(entry.iconUrl)}" alt="${esc(entry.alt)}" />`,
+        iconSize: [px, px],
+        iconAnchor: [px / 2, px / 2]
+      }));
     }
 
     function parseGeoJson(cells, headers) {
@@ -146,7 +262,7 @@
       return count;
     }
 
-    function loadPlants(text) {
+    async function loadPlants(text) {
       const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
       const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
       if (!rows.length) return 0;
@@ -154,6 +270,7 @@
       const hIdx = findHeaderRow(rows);
       const headers = rows[hIdx].map(norm);
       const spIdx = findCol(headers, ["species", "taxon", "plant", "name"]);
+      const commonIdx = findCol(headers, ["common name", "common_name", "common"]);
       let count = 0;
 
       for (const raw of rows.slice(hIdx + 1)) {
@@ -161,25 +278,28 @@
         const pt = parseLatLon(cells, headers);
         if (!pt) continue;
 
-        const label = (spIdx >= 0 ? cells[spIdx] : "")
-          .split(/[\s\-_/]+/).filter(Boolean).map((w) => w[0]?.toUpperCase() || "").join("") || "•";
+        const species = spIdx >= 0 ? cells[spIdx] : "";
+        const commonName = commonIdx >= 0 ? cells[commonIdx] : "";
+        const baseSizePx = parseSizePx(cells, headers);
+        const iconUrl = await resolveSpeciesIconUrl(species, commonName);
 
-        const marker = L.marker([pt.lat, pt.lon], {
-          icon: L.divIcon({
-            className: "",
-            html: `<span class="plant-label">${esc(label)}</span>`,
-            iconSize: [0, 0],
-            iconAnchor: [0, 0]
-          })
-        }).addTo(plantsLayer);
-
+        const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
         const html = buildPopup(headers, cells);
         if (html) marker.bindPopup(html);
+
+        const entry = { marker, alt: commonName || species || "plant", baseSizePx, iconUrl };
+        plantEntries.push(entry);
+        applyMarkerSize(entry);
+
         bounds.push([pt.lat, pt.lon]);
         count++;
       }
       return count;
     }
+
+    map.on("zoomend", () => {
+      for (const entry of plantEntries) applyMarkerSize(entry);
+    });
 
     async function fetchTsv(path) {
       const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
@@ -195,7 +315,7 @@
         notes.push(e.message);
       }
       try {
-        notes.push(`${loadPlants(await fetchTsv(PLANTS_TSV))} plants`);
+        notes.push(`${await loadPlants(await fetchTsv(PLANTS_TSV))} plants`);
       } catch (e) {
         notes.push(e.message);
       }
