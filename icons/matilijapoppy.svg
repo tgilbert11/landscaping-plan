@@ -1,0 +1,390 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <path d="M 52.5 97.5 Q 30 92.5 16.25 86.25 L 2.5 80" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 Q 75 82.5 83.75 75.00 L 92.5 67.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 95 Q 35 82.5 30.00 72.50 L 25 62.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 92.5 Q 70 77.5 72.50 70.00 L 75 62.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 95 Q 30 82.5 25.00 77.50 L 20 72.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 50 97.5 L 60 77.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 92.5 Q 85 92.5 90.00 87.50 L 95 82.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 95 Q 42.5 67.5 32.50 57.50 L 22.5 47.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 97.5 Q 65 72.5 62.50 55.00 L 60 37.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 95 Q 40 75 25.00 67.50 L 10 60" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 95 Q 75 75 80.00 66.25 L 85 57.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 Q 50 72.5 48.75 65.00 L 47.5 57.5" fill="none" stroke="#aa7942" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 77.5 92.5 Q 87.5 80 88.75 73.75 L 90 67.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 65 90 Q 82.5 67.5 81.25 53.75 L 80 40" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 57.5 92.5 Q 72.5 65 70.00 46.25 L 67.5 27.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 97.5 Q 35 90 35.00 71.25 Q 35 52.5 28.75 41.25 L 22.5 30" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 Q 52.5 77.5 48.75 55.00 L 45 32.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 50 97.5 Q 17.5 75 10.00 57.50 L 2.5 40" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 97.5 Q 80 90 87.50 80.00 L 95 70" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 90 90 Q 97.5 62.5 96.25 47.50 L 95 32.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 Q 55 55 48.75 36.25 L 42.5 17.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 50 90 L 82.5 57.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 92.5 Q 37.5 80 30.00 70.00 L 22.5 60" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 95 L 25 87.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 25 87.5 L 12.5 72.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 95 Q 82.5 77.5 87.50 63.75 L 92.5 50" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 65 70 Q 55 55 53.75 37.50 L 52.5 20" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 45 75 Q 37.5 47.5 33.75 28.75 L 30 10" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 85 Q 82.5 50 82.50 38.75 L 82.5 27.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 45 82.5 Q 25 65 18.75 51.25 L 12.5 37.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 50 87.5 Q 57.5 65 60.00 45.00 L 62.5 25" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 Q 85 70 88.75 52.50 L 92.5 35" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 55 92.5 Q 20 87.5 12.50 76.25 L 5 65" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 10 85 Q 2.5 65 3.75 51.25 L 5 37.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 25 90 L 20 72.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 45 97.5 Q 20 87.5 15.00 77.50 L 10 67.5" fill="none" stroke="#78a94e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 97.5 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 92.5 L 50 92.5 L 50 92.5 L 50 92.5 L 50 92.5 L 50 92.5 L 50 92.5 L 52.5 92.5 L 52.5 92.5 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 95 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5 L 52.5 97.5" fill="none" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 50 97.5" fill="none" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 97.5 L 42.5 95 L 42.5 95 L 42.5 95 L 42.5 95 L 42.5 95 L 42.5 95 L 42.5 95 L 42.5 95 L 45 95 L 45 95 L 45 95 L 45 95 L 45 95 L 45 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 47.5 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 95 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5 L 50 97.5" fill="none" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <polygon points="52.5,97.5 42.5,97.5 45,95 42.5,92.5 50,92.5 50,87.5 52.5,95" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="52.35,97.17 55.64,86.17 56.76,91.45 61.98,88.42 61.52,91.42 64.14,93.92" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="66.58,94.69 66.67,90.03 69.24,91.77 69.78,86.95 73.15,90.14 74,93.6" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="77.12,91.51 76.72,80.14 79.02,83.81 84.58,80.99 84.34,85.68 88.89,86.79" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="89.41,89.55 89.41,84.43 91.97,85.83 93.55,80.33 96.02,84.87 94.32,87.71" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="78.45,79.14 76.64,70.46 78.94,72.39 80.46,67.26 81.94,74.87 85.12,71.64" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="87.93,74.22 85.02,65.6 87.57,67.3 89.38,64.89 91.55,69.5 94.41,69.35" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="92.77,80.4 85.94,77.33 89.76,77.1 89.88,73.35 93.46,77.48 95.01,73.8" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="66.59,86.2 62.42,75.49 66.09,77.42 71.17,74.5 71.07,79.04 75.29,77.95" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="60.82,88.72 56.05,83.66 59.51,83.66 59.51,79.66 62.66,82.65 65.09,80.33" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="65.82,87.77 64.4,84.17 68.11,85.68 70.84,81.57 70.86,84.69 75.3,83.19" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="34.99,94.64 27.62,91.26 31.66,87.91 29.36,82.98 34.08,86.02 35.52,82.24 39.52,87.21" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="22.02,89.82 19.17,82.71 22.95,84.91 25.94,80.52 26.8,82.9 30.47,82.66" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="19.61,87.22 10.07,81.51 14.76,81.51 14.37,75.51 18.88,80.01 20.86,76.79" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="40.95,93.48 39.01,87.07 41.55,89.81 44.38,85.19 45.48,88.67 50.37,88.53" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="51.76,84.82 45.67,78.74 49.99,79.39 49.99,73.79 53.72,78.18 57.38,76.18" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="73.67,77.95 70.26,68.46 74.45,70.67 76.99,68.31 77.24,72.79 83.15,71.95" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="91.87,67.78 87.7,58.17 90.43,60.35 92.29,57.83 93.87,62.03 97.14,59.29" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="95.8,55.68 89.3,49.71 94.88,49.96 94.39,44.56 98.01,46.92 99.52,49.91" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="92.89,68.08 97.02,61.43 96.8,65.84 99.81,66.17 95.71,69.68 99.16,71.95" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="65.31,75.43 57.77,66.57 61.89,67.57 63.52,64.35 66.8,66.68 67.84,63.93" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="49.69,71.8 44.3,67.9 48.27,68.42 46.49,63.1 50.05,65.96 52.18,63.8" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="35.92,81.71 28.97,73.33 31.75,74.64 32.94,72.19 36.02,75.01 37.74,72.26" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="27.97,78.99 21.27,76.61 23.94,75.71 22.16,70.97 27.2,74.2 28.53,70.42" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="18.86,73.9 11.11,69.38 14.82,69.88 15.59,64.67 18.26,68.86 21.58,66.05" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="12.56,62.63 3.78,60.85 5.81,60.52 4.82,57.55 8.02,58.58 8.75,56.12" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="7.82,53.61 10.56,48.03 10.77,49.92 14.24,48.86 14.19,52.48 11.18,53.41" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="23.48,60.1 17.81,59.87 18.08,57.22 17.06,53.46 20.6,54.74 22.78,51.55 24.29,54.71" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="35.61,70.66 28.95,63.84 31.8,64.31 32.45,60.91 35.27,63.82 37.76,59.94" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="44.29,65.73 38.21,59.53 40.53,59.86 41.6,58.34 44.73,59.37 46.72,56.81" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="52.58,59.83 47.34,52.53 50.94,53.28 51.72,48.29 53.55,50.57 55.53,48.11" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="54.71,88.71 54.28,82.74 55.95,84.13 58.31,80.47 59.29,84.08 62.84,84.04" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="49.5,84.61 41.85,77.92 46.72,78.49 48.26,74.33 50.56,77.2 53.31,75.41" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="55.41,73.06 52.14,64.59 56.25,66.91 57.62,63.78 60.33,66.95 63.29,66.23" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="69.99,66.47 66.48,61.11 69.43,60.97 69.6,56.46 72.81,60.05 75.76,57.44" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="81.18,62.57 78.65,59.68 81.08,59.42 81.11,57.71 82.88,59.07 85.55,57.21" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="80.72,54.44 76.94,48.7 77.87,49.04 79.83,45.78 82.54,48.49 84.93,44.19" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="77.44,68.02 70.63,58.37 74.86,60.86 74.88,56.7 78.55,60.79 80.44,57.84" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="45.85,89.12 36.35,82.23 39.87,82.36 39.87,78.82 44.11,80.58 45.66,75.73" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="31,70.85 23.03,66.26 27.35,66.36 27.09,61.37 30.36,64.07 31.74,60.84" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="12.39,76.92 5.45,71.77 9.44,72.11 9.22,69.58 13.08,71.3 13.61,68.19" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="21.58,76.75 16.49,70.95 20.28,71.27 21.06,65.92 24.71,70.63 25.63,67.45" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="25.14,63.66 18.69,60.45 22.34,59.1 21.91,58.41 26.69,58.84 26.34,55.64" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="33.64,60.68 27.7,51.29 32.16,53.15 32.73,49.54 35.76,52.85 36.81,48.99" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="41.73,57.53 35.86,52.22 39.31,52.11 39.31,49.48 43.51,52.6 44.87,48.46" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="51.74,50.82 46,44.15 49.08,45.08 50.94,41.8 53.39,44.54 57.52,43.16" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="69.69,53.16 63.98,50.2 68.08,49.9 68.1,44.59 71.96,49.81 75.61,47.97" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="88.04,49.95 85.99,45.94 87.84,46.82 89.56,43.92 89.66,45.77 92.67,45.08" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="96.55,44.23 88.66,37.48 92.03,38.1 92.03,35.78 94.54,37.94 96.72,34.93" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="93.85,34.42 86.98,24.55 89.8,25.36 90.95,21.83 93.22,25.1 95.02,23.93" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="81.85,45.84 77.08,40.53 78.9,41.49 79.28,38.05 81.4,40.35 83.8,37.63" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="68.69,64.24 64.16,57.37 65.53,57.9 67.74,55.49 69.79,57.44 73.25,54.91" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="58.1,65.52 54.61,60.85 56.84,61.69 58.67,57.45 60.62,59.51 63.7,54.47" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="59.85,52.43 54.64,44.75 57.57,45.1 58.86,42.55 61.22,45.42 64.08,43.38" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="37.35,49.95 33.03,43.21 35.01,44.01 36.46,41.7 37.9,42.79 38.91,42.47" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="36.22,38.75 26.58,39.14 29.7,36.82 26.17,33.1 31.11,33.43 29.33,30.7" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="35.69,36.04 39.61,30.88 39.63,33.06 41.59,32.99 38.15,35.82 45.23,37.33" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="34.2,29.27 28.03,25.76 31.02,24.97 30.13,20.87 34.07,23.51 37.33,21.72 39.44,25.45" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="16.35,48.62 10.35,44.9 12.51,44.35 12.56,41.03 17.37,43.15 18.98,42.09" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="7.15,52.09 1.08,47.24 5,48 5.03,44.25 6.91,44.42 7.89,42.17" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="11.7,39.25 7.05,36.52 10.66,36.1 9.33,32.77 12.53,34.83 15.46,32.88 16.84,35.38" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="51.4,39.9 46.47,34.49 50.64,34.86 49.25,30.33 52,31.76 56.51,30.72" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="61.31,33.46 59.09,27.65 61.48,29.84 63.19,29.27 63.87,32.33" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="71.2,44.35 66.51,39.85 68.03,39.85 69.87,36.44 71.87,38.66 73.01,37.89" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="83.45,37.13 75.42,33.81 77.82,30.98 80.68,30.64 80.68,28.25 83.98,32.07" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="83.36,28.01 78.04,20.83 80.25,21.23 80.57,19.23 83.29,21.21 85.14,19.8" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="67.32,34.77 64.23,28.58 66.36,29.44 67.54,25.92 70.58,30.41 73.28,26.7 73.34,31.88" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="54.41,29.29 47.89,22.85 50.03,22.82 50.07,20.31 53.22,21.86 55.22,19.34" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="46.19,31.77 43.43,28.46 47.75,28.38 47.75,23.9 50.89,27.81" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="32.27,50.52 24.67,45.07 27.69,45.05 27.8,42.07 29.51,42.63 31.67,41.22" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="48.31,79.14 38.22,71.08 40.49,71.34 41.03,69.68 43.93,71.27 46.73,69.48" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="56.89,79.47 57.3,72.24 59.56,74.37 61.61,73.65 61.6,78.78 67.9,77.59" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="66.67,89.17 66.62,84.98 68.91,86.19 71.89,86 71.18,87.59" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="76.64,82.44 79.56,73.22 80.81,76.76 83.46,76.46 81.58,78.14" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="88.85,76.54 83.64,68.77 87.07,69.24 89.98,65.08 91.88,69.28" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="88.32,66.97 83.71,60.86 86.67,60.81 88.38,58.42 90.27,60.84" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="90.48,56.7 84.68,48.7 89.73,49.83 92.06,47.72 96.19,52.2" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="63.15,96.32 64.17,87.69 66.38,91.29 69.5,90.34 68.33,95.4" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="43.48,97.97 35.18,96.8 37.08,95.27 36.51,92.41 39.88,93.84" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="29.81,91.26 21.24,92.02 23.89,90.78 23.07,86.74 27.73,88.17" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="19.07,86.68 11.26,87.6 14.49,85.95 13.4,82.05 15.9,82.64 20.12,83.96" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="14.1,87.01 4.47,84.33 7.67,83.83 7.63,80.72 11.3,81.72 11.73,78.57" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="6.51,77.3 1.57,67.05 3.86,68.14 5.5,66.55 7.35,67.71 11.04,63.59" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="2.82,59.01 2.82,51.62 4.51,53.28 7.82,50.64 7.82,54.63" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="12.64,45.86 8.96,38.13 11.88,38.62 15.87,35.86 16.33,42.31" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="21.31,40.06 18.05,34.72 23.71,32.68" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="25.13,36.23 27.3,27.03 27.57,28.93 30.33,28.53 29.39,32.01 34.13,32.26" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="32.21,18.49 25.04,12.38 30.8,12.36 30.8,7.18 33.8,11.61 35.83,14.34" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <polygon points="58.34,41.79 67.04,36.12 65.89,38.84 71.8,38.71 61.63,44.16" fill="#6ac865" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </polygon>
+  <circle cx="8.65" cy="58.51" r="2.00" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="22.2" cy="48.35" r="2.16" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="62.41" cy="25.98" r="2.59" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="42.56" cy="17.39" r="1.95" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="29.96" cy="9.76" r="2.19" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="82.32" cy="28.31" r="2.46" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="78.37" cy="53.01" r="2.20" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="45.6" cy="45.71" r="2.40" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="45.68" cy="56.89" r="2.14" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="25.43" cy="36.9" r="2.60" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="6.03" cy="43.96" r="1.99" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="85.7" cy="76.17" r="1.98" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="96.62" cy="57.56" r="2.23" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="95.23" cy="33.12" r="2.28" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="15.79" cy="42.17" r="1.76" fill="#9bba00" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <path d="M 25.86 26.19 Q 23.45 29.28 21.1 32.41 Q 18.75 35.55 17.2 33.19 Q 15.64 30.83 23.67 29.66 Q 31.7 28.5 29.98 25.8 Q 28.27 23.09 28.27 23.09 Q 28.27 23.09 28.27 23.09 Q 28.27 23.09 25.86 26.19 L 25.86 26.19 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 24.07 31.55 Q 16.56 24.22 19.23 22.99 Q 21.91 21.76 22.54 32.68 Q 23.17 43.6 27.38 41.25 Q 31.58 38.89 24.07 31.55 L 24.07 31.55 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 44.65 32.82 Q 38.33 36.63 38.11 33.36 Q 37.9 30.08 44.94 32.78 Q 51.97 35.49 51.47 32.25 Q 50.97 29.01 44.65 32.82 L 44.65 32.82 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 45.39 33.39 Q 43.43 39.5 45.58 39.11 Q 47.73 38.73 44.55 33.08 Q 41.36 27.42 44.35 27.36 Q 47.34 27.29 45.39 33.39 L 45.39 33.39 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 69.34 28.52 Q 66.27 21.94 70.5 22.46 Q 74.72 22.98 68.81 28.25 Q 62.89 33.52 67.65 34.31 Q 72.4 35.09 69.34 28.52 L 69.34 28.52 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 69.8 27.69 Q 63.76 24.64 63.17 27.7 Q 62.59 30.75 69.75 28.43 Q 76.9 26.11 76.37 28.42 Q 75.84 30.74 69.8 27.69 L 69.8 27.69 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 91.97 36.48 Q 86.8 30.77 85.7 33.26 Q 84.61 35.75 92.04 35.44 Q 99.47 35.13 98.31 38.66 Q 97.15 42.19 91.97 36.48 L 91.97 36.48 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 91.1 35.99 Q 91.34 43.51 88.69 42.26 Q 86.04 41.01 91.8 36.49 Q 97.55 31.98 94.2 30.23 Q 90.86 28.48 91.1 35.99 L 91.1 35.99 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 88.4 53.82 Q 82.26 49.45 83.35 55.52 Q 84.44 61.59 89.31 56.08 Q 94.19 50.56 94.36 54.38 Q 94.53 58.19 88.4 53.82 L 88.4 53.82 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 88.16 49.34 Q 85.43 48.57 88.34 55.08 Q 91.25 61.58 91.07 55.84 Q 90.89 50.11 88.16 49.34 L 88.16 49.34 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 7.46 36.2 Q 2.44 29.59 1.94 33.12 Q 1.44 36.65 9.11 34.29 Q 16.77 31.93 14.63 37.38 Q 12.48 42.82 7.46 36.2 L 7.46 36.2 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 7.19 34.58 Q 5.77 27.58 8.77 28.65 Q 11.77 29.72 7.34 34.81 Q 2.91 39.9 5.76 40.73 Q 8.62 41.57 7.19 34.58 L 7.19 34.58 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 22.13 57.79 Q 17.26 63.51 20.38 63.92 Q 23.49 64.33 21.05 56.89 Q 18.62 49.45 22.8 50.76 Q 26.99 52.07 22.13 57.79 L 22.13 57.79 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 22.1 58.7 Q 29.14 56.52 28.38 60.06 Q 27.61 63.6 21.79 57.98 Q 15.96 52.35 15.51 56.62 Q 15.06 60.89 22.1 58.7 L 22.1 58.7 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 54.81 59.21 Q 49.87 63.26 49.02 61.28 Q 48.16 59.3 54.42 60.52 Q 60.68 61.73 60.22 58.44 Q 59.76 55.16 54.81 59.21 L 54.81 59.21 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.98 60.73 Q 47.69 54.28 50.89 54.11 Q 54.1 53.94 53.75 60.55 Q 53.41 67.17 55.84 67.17 Q 58.27 67.17 52.98 60.73 L 52.98 60.73 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 61.06 36.69 Q 56.49 31.56 56.45 34.26 Q 56.4 36.96 61.87 35.26 Q 67.34 33.56 66.49 37.69 Q 65.64 41.82 61.06 36.69 L 61.06 36.69 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 62.15 36.16 Q 58.05 42 60.73 42.65 Q 63.41 43.3 62.39 36.32 Q 61.38 29.34 63.81 29.84 Q 66.25 30.33 62.15 36.16 L 62.15 36.16 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="" transform="translate(-1.31, -0.08)">
+  </path>
+  <path d="M 53.16 20.3 Q 46.21 17.72 46.21 20.36 Q 46.21 23 53.03 19.81 Q 59.84 16.62 59.53 20.03 Q 59.22 23.44 59.67 23.16 Q 60.12 22.88 53.16 20.3 L 53.16 20.3 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 52.75 19.91 Q 48.77 26.93 51.72 27.08 Q 54.67 27.23 52.55 20.07 Q 50.43 12.91 53.58 12.9 Q 56.72 12.89 52.75 19.91 L 52.75 19.91 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 30.02 10.54 Q 22.73 10.45 23.37 13 Q 24 15.55 30.07 10.08 Q 36.14 4.61 36.72 7.63 Q 37.3 10.64 30.02 10.54 L 30.02 10.54 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 29.34 9.99 Q 29.11 17.42 32.56 16.57 Q 36.02 15.71 29.64 9.3 Q 23.25 2.9 26.41 2.72 Q 29.58 2.55 29.34 9.99 L 29.34 9.99 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 82.51 27.09 Q 76.92 20.69 82.73 20.41 Q 88.55 20.13 81.42 27.06 Q 74.29 33.99 81.19 33.73 Q 88.1 33.48 82.51 27.09 L 82.51 27.09 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 83.23 25.94 Q 90.59 21.09 90.17 27.2 Q 89.75 33.3 82.31 26.74 Q 74.86 20.18 75.37 25.48 Q 75.88 30.79 83.23 25.94 L 83.23 25.94 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 32.14 46.73 Q 26.76 43.04 26.69 46.55 Q 26.61 50.05 32.29 45.84 Q 37.97 41.64 37.75 46.03 Q 37.52 50.43 32.14 46.73 L 32.14 46.73 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 31.69 46.09 Q 26.68 39.31 32.31 39.87 Q 37.95 40.42 33.41 46.56 Q 28.87 52.71 32.79 52.78 Q 36.7 52.86 31.69 46.09 L 31.69 46.09 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 8.22 68.06 Q 1.5 64.59 2.06 69.36 Q 2.62 74.12 7.95 67.2 Q 13.27 60.27 14.11 65.91 Q 14.95 71.54 8.22 68.06 L 8.22 68.06 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 8.8 68.06 Q 15.23 73.91 10.18 74.32 Q 5.12 74.74 7.84 67.38 Q 10.55 60.02 6.46 61.12 Q 2.38 62.21 8.8 68.06 L 8.8 68.06 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 78.45 66.12 Q 73.84 61.45 72.87 64.78 Q 71.89 68.1 79.5 65.4 Q 87.11 62.7 85.09 66.75 Q 83.07 70.79 78.45 66.12 L 78.45 66.12 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 78.76 65.77 Q 76.42 57.49 81.51 58.94 Q 86.6 60.39 79.29 66.22 Q 71.98 72.05 76.54 73.05 Q 81.1 74.04 78.76 65.77 L 78.76 65.77 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 36.62 81.27 Q 30.11 75.75 30.02 80.53 Q 29.93 85.32 36.3 80.63 Q 42.68 75.95 42.91 81.37 Q 43.13 86.79 36.62 81.27 L 36.62 81.27 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 36.94 81.63 Q 32.89 74.16 37.16 74.06 Q 41.42 73.95 36.37 81.63 Q 31.32 89.31 36.15 89.2 Q 40.98 89.09 36.94 81.63 L 36.94 81.63 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 92.93 82.16 Q 89.62 74.84 88.06 79.97 Q 86.49 85.11 92.73 82.54 Q 98.98 79.97 97.61 84.72 Q 96.23 89.47 92.93 82.16 L 92.93 82.16 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <path d="M 92.2 82.72 Q 95.21 90.47 90.5 88.37 Q 85.79 86.27 92.44 81.51 Q 99.08 76.75 94.14 75.86 Q 89.2 74.97 92.2 82.72 L 92.2 82.72 Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </path>
+  <circle cx="29.41" cy="9.82" r="2.47" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="44.8" cy="32.81" r="1.60" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="52.45" cy="19.13" r="1.90" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="60.39" cy="36.21" r="1.96" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="82.22" cy="27.12" r="1.70" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="69.49" cy="28.79" r="1.67" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="22.46" cy="29.27" r="1.59" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="7.17" cy="34.46" r="2.19" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="7.96" cy="67.82" r="1.34" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="35.42" cy="81.4" r="1.63" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="78.84" cy="65.6" r="1.92" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="93.37" cy="82.29" r="1.80" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="53.11" cy="60" r="1.32" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="31.72" cy="45.85" r="1.93" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="21.5" cy="58.64" r="1.72" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="91.19" cy="35.74" r="1.66" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+  <circle cx="88.96" cy="54.51" r="1.46" fill="#ffe200" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+  </circle>
+</svg>
