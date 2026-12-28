@@ -17,7 +17,7 @@ Blue Wildrye - 2	Blue Wildrye	bluewildrye.svg	2	Living	Saratoga Gap Trail	Wild S
 Blue Wildrye - 3	Blue Wildrye	bluewildrye.svg	3	Living	Saratoga Gap Trail	Wild Seed	7/6/26	0	11/23/26	78	South Hillside	B2	0.1	0.35	37.250292879	-122.127255583
 Blue-eyed Grass - 1	Blue-eyed Grass	blueeyedgrass.svg	1	Living	"Heron’s Head Nursery, San Francisco"	4” Pot	4/20/25		4/26/25	180	Meadow		0.1	0.2	37.250537874	-122.127273940
 Broadleaf Lupine - 1	Broadleaf Lupine	broadleaflupine.svg	1	Living	Indian Trail Road	Wild Seed	7/7/26	||	11/24/26	42	Meadow		0.05	0.5	37.250525131	-122.127366224
-Bush Monkeyflower - 2	Bush Monkeyflower	bushmonkeyflower.svg	2	Living	Madrone Place	Wild Seed	9/26/26	0	11/23/26	50	South Hillside	B2	0.05	1.5	37.250287041	-122.127246447
+Bush Monkeyflower - 2	Bush Monkeyflower	bushmonkeyflower.svg	2	Living	Madrone Place	Wild Seed	9/26/26	0	11/23/26	50	South Hillside	B2	0.05	1	37.250287041	-122.127246447
 Bush Monkeyflower - 3	Bush Monkeyflower	bushmonkeyflower.svg	3	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Driveway		0.05	1.5	37.250420114	-122.126833722
 Bush Monkeyflower - 4	Bush Monkeyflower	bushmonkeyflower.svg	4	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Driveway		0.05	1.5	37.250389957	-122.126817964
 Bush Monkeyflower - 5	Bush Monkeyflower	bushmonkeyflower.svg	5	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Meadow		0.05	1.5	37.250557156	-122.127232030
@@ -25,10 +25,10 @@ Bush Monkeyflower - 6	Bush Monkeyflower	bushmonkeyflower.svg	6	Living	Madrone Pl
 Bush Monkeyflower - 7	Bush Monkeyflower	bushmonkeyflower.svg	7	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Meadow		0.05	1.5	37.250556889	-122.127334122
 Bush Monkeyflower - 8	Bush Monkeyflower	bushmonkeyflower.svg	8	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Meadow		0.05	1.5	37.250477093	-122.127347533
 Bush Monkeyflower - 9	Bush Monkeyflower	bushmonkeyflower.svg	9	Living	Madrone Place	Wild Seed	9/26/26	0	12/18/26	76	Meadow		0.05	1.5	37.250468419	-122.127358261
-Bush Monkeyflower - 1	Bush Monkeyflower	bushmonkeyflower.svg	1	Living	Power Line Hillside	Wild Transplant	6/19/24		3/22/25	75	South Hillside	B1	0.05	1.5	37.250313295	-122.127308473
+Bush Monkeyflower - 1	Bush Monkeyflower	bushmonkeyflower.svg	1	Living	Power Line Hillside	Wild Transplant	6/19/24		3/22/25	75	South Hillside	B1	0.05	1	37.250313295	-122.127308473
 Bush Poppy - 2	Bush Poppy	bushpoppy.svg	2	Dead: gopher	"Linda Vista Native Plants, Saratoga"	1 Gallon Pot	6/13/25		6/13/25	365	Eastern South Hillside		0.6	2	37.250279469	-122.127097584
 Bush Poppy - 4	Bush Poppy	bushpoppy.svg	4	Dead: gopher	"Linda Vista Native Plants, Saratoga"	1 Gallon Pot	6/13/25		10/19/25	365	Meadow		0.3	2		
-Bush Poppy - 1	Bush Poppy	bushpoppy.svg	1	Living	"Linda Vista Native Plants, Saratoga"	1 Gallon Pot	6/13/25		6/13/25	365	South Hillside	C1	0.6	2	37.250299618	-122.127327081
+Bush Poppy - 1	Bush Poppy	bushpoppy.svg	1	Living	"Linda Vista Native Plants, Saratoga"	1 Gallon Pot	6/13/25		6/13/25	365	South Hillside	C1	0.6	1.3	37.250299618	-122.127327081
 Bush Poppy - 3	Bush Poppy	bushpoppy.svg	3	Living	"Rana Nursery, Carmel Valley"	1 Gallon Pot	11/28/26		12/12/26	365	Eastern South Hillside		0.35	2	37.250277734	-122.127096411
 California Beeplant - 2	California Beeplant	californiabeeplant.svg	2	Living	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		4/26/25	365	North Deck		0.1	0.6	37.250427586	-122.127098422
 California Beeplant - 1	California Beeplant	californiabeeplant.svg	1	Living	Driveway	Wild Transplant	9/1/24		10/19/25	365	Meadow		0.1	0.6	37.250539942	-122.127263546
@@ -37,8 +37,8 @@ California Flannelbush - 1	California Flannelbush	californiaflannelbush.svg	1	Li
 California Flannelbush “San Gabriel” - 1	California Flannelbush “San Gabriel”	californiaflannelbush.svg	1	Living	"Rana Nursery, Carmel Valley"	5 Gallon Pot	11/28/26		12/18/26	730	Eastern South Hillside		0.5	4	37.250247710	-122.127035055
 California Fuchsia - 1	California Fuchsia	californiafuchsia.svg	1	Living	Mountain Feed and Farm Supply - Ben Lomond	1 Gallon Pot	11/29/26		12/12/26	365	Meadow		0.3	1	37.250555555	-122.127294643
 California Fuchsia - 2	California Fuchsia	californiafuchsia.svg	2	smashed	Mountain Feed and Farm Supply - Ben Lomond	1 Gallon Pot	11/29/26		12/12/26	365	South Hillside	B1	0.3	1	37.250315898	-122.127296822
-California Goldenrod - 1	California Goldenrod	californiagoldenrod.svg	1	Living	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		3/22/25	365	South Hillside	D2	0.3	0.5	37.250254382	-122.127269916
-California Goldenrod - 2	California Goldenrod	californiagoldenrod.svg	2	Living	Mountain Feed and Farm Supply - Ben Lomond	4” Pot	11/29/26		12/12/26	365	Driveway		0.2	0.5	37.250384915	-122.126853719
+California Goldenrod - 1	California Goldenrod	californiagoldenrod.svg	1	Living	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		3/22/25	365	South Hillside	D2	0.3	1	37.250254382	-122.127269916
+California Goldenrod - 2	California Goldenrod	californiagoldenrod.svg	2	Living	Mountain Feed and Farm Supply - Ben Lomond	4” Pot	11/29/26		12/12/26	365	Driveway		0.2	1.4	37.250384915	-122.126853719
 California Hedge Nettle - 1	California Hedge Nettle	californiahedgenettle.svg	1	Living	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		5/17/25	180	North Deck		0.6	0.4	37.250460479	-122.127083335
 California Sun Rose - 1	California Sun Rose	californiasunrose.svg	1	Dead: gopher	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		3/22/25	365	South Hillside	B2	0.2	0.3		
 California Sun Rose - 2	California Sun Rose	californiasunrose.svg	2	Dead: overheat	"Linda Vista Native Plants, Saratoga"	4” Pot	9/21/24		3/22/25	365	South Hillside	B2	0.2	0.3		
@@ -54,7 +54,7 @@ Deerweed - 1	Deerweed	deerweed.svg	1	Living	Saratoga Gap Trail	Wild Seed	9/7/26	
 Deerweed - 2	Deerweed	deerweed.svg	2	Living	Saratoga Gap Trail	Wild Seed	9/7/26	0	11/23/26	76	South Hillside	B2	0.1	1	37.250295515	-122.127255793
 Deerweed - 3	Deerweed	deerweed.svg	3	Living	Saratoga Gap Trail	Wild Seed	9/7/26	0	11/23/26	76	South Hillside	B2	0.1	1	37.250289843	-122.127249129
 Deerweed - 4	Deerweed	deerweed.svg	4	Living	Saratoga Gap Trail	Wild Seed	9/7/26	0	11/23/26	76	South Hillside	B2	0.1	1	37.250279268	-122.127229474
-Deerweed - 5	Deerweed	deerweed.svg	5	Living	Saratoga Gap Trail	Wild Seed	9/7/26	0	11/23/26	76	South Hillside	B2	0.1	1	37.250285140	-122.127241292
+Deerweed - 5	Deerweed	deerweed.svg	5	Living	Saratoga Gap Trail	Wild Seed	9/7/26	0	11/23/26	76	South Hillside	B2	0.1	0.7	37.250285140	-122.127241292
 Deerweed - 6	Deerweed	deerweed.svg	6	Living	Saratoga Gap Trail	Wild Seed	9/7/26	||	12/12/26	68	South Hillside	C1	0.1	1	37.250300018	-122.127310820
 Deerweed - 10	Deerweed	deerweed.svg	10	Living	Saratoga Gap Trail	Wild Seed	9/7/26	||	12/12/26	68	South Hillside	B1	0.1	1	37.250320168	-122.127327165
 Deerweed - 11	Deerweed	deerweed.svg	11	Living	Saratoga Gap Trail	Wild Seed	9/7/26	||	12/12/26	68	South Hillside	B1	0.1	1	37.250320635	-122.127312915
@@ -92,8 +92,8 @@ Golden Yarrow - 3	Golden Yarrow	goldenyarrow.svg	3	Dead: gopher	Power Line Hills
 Golden Yarrow - 4	Golden Yarrow	goldenyarrow.svg	4	Dead: gopher	Power Line Hillside	Wild Transplant	6/8/25		10/19/25	80	Meadow		0.3	0.75		
 Golden Yarrow - 5	Golden Yarrow	goldenyarrow.svg	5	Living	Power Line Hillside	Wild Transplant	6/8/25		10/19/25	80	Meadow		0.25	0.75	37.2505454805057	-122.127284168594
 Golden Yarrow - 6	Golden Yarrow	goldenyarrow.svg	6	Living	Power Line Hillside	Wild Transplant	6/8/25		10/19/25	80	Meadow		0.25	0.75	37.2505460246856	-122.127271635079
-Golden Yarrow - 7	Golden Yarrow	goldenyarrow.svg	7	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.75	37.2505375596656	-122.127263963049
-Golden Yarrow - 8	Golden Yarrow	goldenyarrow.svg	8	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.75	37.2505290946447	-122.127267685123
+Golden Yarrow - 7	Golden Yarrow	goldenyarrow.svg	7	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.6	37.2505375596656	-122.127263963049
+Golden Yarrow - 8	Golden Yarrow	goldenyarrow.svg	8	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.6	37.2505290946447	-122.127267685123
 Golden Yarrow - 9	Golden Yarrow	goldenyarrow.svg	9	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.75	37.2505127492828	-122.127350697136
 Golden Yarrow - 10	Golden Yarrow	goldenyarrow.svg	10	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.75	37.2505254549187	-122.12734852051
 Golden Yarrow - 11	Golden Yarrow	goldenyarrow.svg	11	Living	Power Line Hillside	Wild Transplant	3/2/26		3/2/26	60	Meadow		0.25	0.75	37.250530508296	-122.127339814006
