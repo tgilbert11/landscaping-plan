@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Landscaping Map Viewer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #map { width: 100%; height: 100%; }
+    #map.no-basemap { background: #e6e6e6; }
+    #hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 90vw;
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+    }
+    #status, .hud-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .hud-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-group strong { font-weight: 600; }
+    .hud-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .plant-sprite-wrap { background: transparent; border: none; }
+    .plant-sprite-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div id="status">Loading TSV files…</div>
+    <div class="hud-panel">
+      <div class="hud-group" role="radiogroup" aria-label="Basemap">
+        <strong>Basemap:</strong>
+        <label><input type="radio" name="basemap" value="none" /> None</label>
+        <label><input type="radio" name="basemap" value="aerial" /> Aerial</label>
+        <label><input type="radio" name="basemap" value="osm" checked /> OSM</label>
+      </div>
+      <div class="hud-group" role="radiogroup" aria-label="Plant size mode">
+        <strong>Size:</strong>
+        <label><input type="radio" name="sizeMode" value="current" checked /> Current</label>
+        <label><input type="radio" name="sizeMode" value="full" /> Full Grown</label>
+      </div>
+    </div>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const PLANTS_TSV = "tab-separated.tsv";
+    const AREAS_TSV = "tsv-areas.tsv";
+    const ICON_DIR = "icons";
+    const DEFAULT_ICON_URL = `${ICON_DIR}/default.svg`;
+    const FALLBACK_DIAM_M = 0.25;
+
+    const map = L.map("map", {
+      center: [37.2504, -122.1272],
+      zoom: 21,
+      maxZoom: 27
+    });
+
+    const osmLayer = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxNativeZoom: 19, maxZoom: 27, attribution: "&copy; OpenStreetMap contributors" }
+    ).addTo(map);
+
+    const aerialLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxNativeZoom: 19, maxZoom: 27, attribution: "Tiles &copy; Esri" }
+    );
+
+    const areasLayer = L.layerGroup().addTo(map);
+    const plantsLayer = L.layerGroup().addTo(map);
+    const mapEl = document.getElementById("map");
+    const statusEl = document.getElementById("status");
+    const bounds = [];
+    const plantEntries = [];
+    const iconUrlCache = new Map();
+    let sizeMode = "current";
+
+    function applyBasemap(mode) {
+      map.removeLayer(osmLayer);
+      map.removeLayer(aerialLayer);
+      mapEl.classList.toggle("no-basemap", mode === "none");
+      if (mode === "osm") osmLayer.addTo(map);
+      if (mode === "aerial") aerialLayer.addTo(map);
+    }
+
+    document.querySelectorAll('input[name="basemap"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) applyBasemap(radio.value);
+      });
+    });
+
+    document.querySelectorAll('input[name="sizeMode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        sizeMode = radio.value;
+        for (const entry of plantEntries) applyMarkerSize(entry);
+      });
+    });
+
+    const ICON_ALIASES = {
+      "narrowleaf milkweed": "narrow-leaf-milkweed",
+      "narrow-leaf milkweed": "narrow-leaf-milkweed",
+      "foothill needle grass": "foothill-needlegrass",
+      "bush poppy": "bush-poppy",
+      "golden yarrow": "golden-yarrow",
+      "ruby chalice clarkia": "ruby-chalice-clarkia",
+      "white pitcher sage": "white-pitcher-sage",
+      "wood rose": "wood-rose",
+      "ocean spray": "ocean-spray"
+    };
+
+    const norm = (v) => String(v ?? "").replace(/^\uFEFF/, "").trim();
+    const esc = (s) => String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function isDisabledIconValue(val) {
+      const lower = norm(val).toLowerCase();
+      return !lower || ["no", "none", "null", "n/a", "na", "-"].includes(lower);
+    }
+
+    function toKebabSlug(raw) {
+      return norm(raw)
+        .toLowerCase()
+        .replace(/[’'"“”]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function normalizeExplicitIconPath(rawIcon) {
+      if (isDisabledIconValue(rawIcon)) return null;
+      const cleaned = norm(rawIcon).replace(/\\/g, "/").replace(/^\/+/, "");
+      if (/^https?:\/\//i.test(cleaned)) return cleaned;
+      const withoutDir = cleaned.startsWith(`${ICON_DIR}/`)
+        ? cleaned.slice(ICON_DIR.length + 1)
+        : cleaned;
+      return /\.(svg|png|webp|jpe?g|gif)$/i.test(withoutDir)
+        ? `${ICON_DIR}/${withoutDir}`
+        : `${ICON_DIR}/${withoutDir}.svg`;
+    }
+
+    function candidateFallbackUrls(species) {
+      const lower = norm(species).toLowerCase().replace(/[’'"“”]/g, "");
+      const bases = new Set();
+      if (ICON_ALIASES[lower]) bases.add(ICON_ALIASES[lower]);
+      const slug = toKebabSlug(species);
+      if (slug) bases.add(slug);
+      return [...bases].map((b) => `${ICON_DIR}/${b}.svg`);
+    }
+
+    function probeImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function resolveUniqueIconUrl(species, explicitIcon) {
+      const explicitUrl = normalizeExplicitIconPath(explicitIcon);
+      if (explicitUrl) return explicitUrl;
+
+      const key = `slug:${toKebabSlug(species)}`;
+      if (iconUrlCache.has(key)) return iconUrlCache.get(key);
+
+      const candidates = candidateFallbackUrls(species);
+      const promise = (async () => {
+        const results = await Promise.all(candidates.map(probeImage));
+        return results.find(Boolean) || DEFAULT_ICON_URL;
+      })();
+
+      iconUrlCache.set(key, promise);
+      return promise;
+    }
+
+    function findHeaderRow(rows) {
+      const keys = ["species", "latitude", "longitude", "current size (dia m)", "full size (dia m)", "icon filename", "geom_4326_geojson"];
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
+      }
+      return 0;
+    }
+
+    function findCol(headers, names) {
+      const lower = headers.map((h) => h.toLowerCase());
+      for (const n of names) {
+        const idx = lower.indexOf(n);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+
+    function findIconCol(headers) {
+      return findCol(headers, [
+        "icon filename", "icon_filename", "icon file", "icon_file", "icon"
+      ]);
+    }
+
+    function parseNumCol(cells, headers, names) {
+      const idx = findCol(headers, names);
+      if (idx < 0) return null;
+      const num = parseFloat(norm(cells[idx]).replace(/[^\d.+-]/g, ""));
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function parsePlantSizes(cells, headers) {
+      const current = parseNumCol(cells, headers, ["current size (dia m)", "current_size_dia_m"]);
+      const full = parseNumCol(cells, headers, ["full size (dia m)", "full_size_dia_m"]);
+      return {
+        current: current ?? full ?? FALLBACK_DIAM_M,
+        full: full ?? current ?? FALLBACK_DIAM_M
+      };
+    }
+
+    function metersToPixelsAtLat(meters, lat, zoom) {
+      const mpp = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
+      return Math.max(4, Math.min(2000, meters / mpp));
+    }
+
+    function buildIconHtml(entry) {
+      const onErr = entry.iconUrl !== DEFAULT_ICON_URL
+        ? ` onerror="this.onerror=null;this.src='${DEFAULT_ICON_URL}'"`
+        : "";
+      return `<img class="plant-sprite-img" src="${esc(entry.iconUrl)}" alt="${esc(entry.alt)}" loading="eager" decoding="async"${onErr} />`;
+    }
+
+    function applyMarkerSize(entry) {
+      const diameterMeters = sizeMode === "full" ? entry.fullDiamM : entry.currentDiamM;
+      const px = metersToPixelsAtLat(diameterMeters, entry.lat, map.getZoom());
+      const half = px / 2;
+      entry.marker.setIcon(L.divIcon({
+        className: "plant-sprite-wrap",
+        html: buildIconHtml(entry),
+        iconSize: [px, px],
+        iconAnchor: [half, half]
+      }));
+    }
+
+    function parseLatLon(cells, headers) {
+      const latIdx = findCol(headers, ["latitude", "lat", "y"]);
+      const lonIdx = findCol(headers, ["longitude", "lon", "lng", "x"]);
+      if (latIdx < 0 || lonIdx < 0) return null;
+      const lat = parseFloat(norm(cells[latIdx]));
+      const lon = parseFloat(norm(cells[lonIdx]));
+      return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
+    }
+
+    function buildPopup(headers, cells) {
+      const rows = headers
+        .map((h, i) => [h || `Col ${i + 1}`, cells[i] || ""])
+        .filter(([k, v]) => v && !(k.toLowerCase().includes("geojson") && v.length > 200))
+        .map(([k, v]) => `<tr><th style="text-align:left;padding-right:8px">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+        .join("");
+      return rows ? `<table>${rows}</table>` : "";
+    }
+
+    function loadAreas(text) {
+      const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
+      const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
+      if (!rows.length) return 0;
+      const hIdx = findHeaderRow(rows);
+      const headers = rows[hIdx].map(norm);
+      let count = 0;
+
+      for (const raw of rows.slice(hIdx + 1)) {
+        const cells = raw.map(norm);
+        const rawJson = cells.find((c) => c.startsWith("{") && c.includes('"coordinates"'));
+        if (!rawJson) continue;
+        let geom;
+        try { geom = JSON.parse(rawJson); } catch { continue; }
+        const layer = geom.type === "LineString"
+          ? L.polyline(geom.coordinates.map(([lon, lat]) => [lat, lon]), {
+              color: "#f97316", weight: 3, dashArray: "6,4", fill: false
+            })
+          : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
+              style: { color: "#38bdf8", weight: 2, fillColor: "#20c997", fillOpacity: 0.25 }
+            });
+        layer.addTo(areasLayer);
+        const b = layer.getBounds?.();
+        if (b && b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
+        count++;
+      }
+      return count;
+    }
+
+    async function loadPlants(text) {
+      const parsed = Papa.parse(text, { header: false, delimiter: "\t", skipEmptyLines: "greedy" });
+      const rows = (parsed.data || []).filter((r) => r.some((c) => norm(c) !== ""));
+      if (!rows.length) return { plotted: 0, skipped: 0 };
+
+      const hIdx = findHeaderRow(rows);
+      const headers = rows[hIdx].map(norm);
+      const spIdx = findCol(headers, ["species", "taxon", "plant", "name"]);
+      const iconIdx = findIconCol(headers);
+      let plotted = 0;
+      let skipped = 0;
+      const pendingLookups = [];
+
+      for (const raw of rows.slice(hIdx + 1)) {
+        const cells = raw.map(norm);
+        const pt = parseLatLon(cells, headers);
+        if (!pt) { skipped++; continue; }
+
+        const species = spIdx >= 0 ? cells[spIdx] : "";
+        const explicitIcon = iconIdx >= 0 ? cells[iconIdx] : "";
+        const sizes = parsePlantSizes(cells, headers);
+
+        const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
+        const popup = buildPopup(headers, cells);
+        if (popup) marker.bindPopup(popup);
+
+        const entry = {
+          marker,
+          lat: pt.lat,
+          alt: species || "plant",
+          currentDiamM: sizes.current,
+          fullDiamM: sizes.full,
+          iconUrl: DEFAULT_ICON_URL
+        };
+        plantEntries.push(entry);
+        applyMarkerSize(entry);
+
+        pendingLookups.push(
+          resolveUniqueIconUrl(species, explicitIcon).then((url) => {
+            if (url !== entry.iconUrl) {
+              entry.iconUrl = url;
+              applyMarkerSize(entry);
+            }
+          })
+        );
+
+        bounds.push([pt.lat, pt.lon]);
+        plotted++;
+      }
+
+      Promise.all(pendingLookups).catch(() => {});
+      return { plotted, skipped };
+    }
+
+    map.on("zoomend", () => {
+      for (const entry of plantEntries) applyMarkerSize(entry);
+    });
+
+    async function fetchTsv(path) {
+      const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+      return res.text();
+    }
+
+    (async () => {
+      const notes = [];
+      try {
+        notes.push(`${loadAreas(await fetchTsv(AREAS_TSV))} areas/lines`);
+      } catch (e) {
+        notes.push(e.message);
+      }
+      try {
+        const { plotted, skipped } = await loadPlants(await fetchTsv(PLANTS_TSV));
+        notes.push(`${plotted} plants (${skipped} no GPS)`);
+      } catch (e) {
+        notes.push(e.message);
+      }
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 22 });
+      statusEl.textContent = notes.join(" · ");
+    })();
+  </script>
+</body>
+</html>

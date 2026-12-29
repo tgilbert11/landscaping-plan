@@ -9,6 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #map { width: 100%; height: 100%; }
     #map.no-basemap { background: #e6e6e6; }
+
     #hud {
       position: fixed;
       top: 10px;
@@ -17,10 +18,11 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 90vw;
+      max-width: min(92vw, 380px);
       font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
     }
+
     #status, .hud-panel {
       background: rgba(255, 255, 255, 0.94);
       border: 1px solid #cbd5e1;
@@ -28,17 +30,20 @@
       padding: 6px 10px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     }
+
     .hud-panel {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
+
     .hud-group {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
+
     .hud-group strong { font-weight: 600; }
     .hud-group label {
       display: inline-flex;
@@ -46,6 +51,113 @@
       gap: 3px;
       cursor: pointer;
     }
+
+    /* Collapsible Layers & Style panel */
+    details.hud-details {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+    details.hud-details > summary {
+      padding: 6px 10px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.hud-details > summary::-webkit-details-marker { display: none; }
+    details.hud-details > summary::after {
+      content: "▸";
+      font-size: 11px;
+      color: #64748b;
+    }
+    details.hud-details[open] > summary::after { content: "▾"; }
+    details.hud-details[open] > summary {
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .drawer-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+    .check-item .count {
+      color: #64748b;
+      font-size: 11px;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      align-items: center;
+    }
+    .style-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .style-field input[type="color"] {
+      width: 28px;
+      height: 20px;
+      padding: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      background: none;
+      cursor: pointer;
+    }
+    .style-field input[type="range"] {
+      width: 78px;
+    }
+    .style-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .btn-small {
+      font: inherit;
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .btn-small:hover { background: #e2e8f0; }
+
     .plant-sprite-wrap { background: transparent; border: none; }
     .plant-sprite-img {
       display: block;
@@ -73,6 +185,44 @@
         <label><input type="radio" name="sizeMode" value="full" /> Full Grown</label>
       </div>
     </div>
+
+    <details class="hud-details" open>
+      <summary>Layers &amp; Filters</summary>
+      <div class="drawer-body">
+        <div>
+          <div class="section-title">Area Layers</div>
+          <div id="area-layer-list" class="check-grid">
+            <span style="color:#64748b;font-size:11px;">Loading…</span>
+          </div>
+          <div class="style-actions">
+            <button type="button" class="btn-small" id="areas-all">All</button>
+            <button type="button" class="btn-small" id="areas-none">None</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Plant Status</div>
+          <div id="plant-status-list" class="check-grid">
+            <span style="color:#64748b;font-size:11px;">Loading…</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Temp Area Style (All Areas)</div>
+          <div class="style-grid">
+            <label class="style-field">Border <input id="st-stroke" type="color" value="#38bdf8" /></label>
+            <label class="style-field">Fill <input id="st-fill" type="color" value="#20c997" /></label>
+            <label class="style-field">Width <input id="st-weight" type="range" min="0" max="8" step="0.5" value="2" /></label>
+            <label class="style-field">Border Op. <input id="st-stroke-op" type="range" min="0" max="1" step="0.05" value="1" /></label>
+            <label class="style-field">Fill Op. <input id="st-fill-op" type="range" min="0" max="1" step="0.05" value="0.25" /></label>
+            <label class="style-field">Show Fill <input id="st-fill-on" type="checkbox" checked /></label>
+          </div>
+          <div class="style-actions">
+            <button type="button" class="btn-small" id="st-apply-reset">Reset Style</button>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
   <div id="map"></div>
 
@@ -105,10 +255,167 @@
     const plantsLayer = L.layerGroup().addTo(map);
     const mapEl = document.getElementById("map");
     const statusEl = document.getElementById("status");
+    const areaLayerListEl = document.getElementById("area-layer-list");
+    const plantStatusListEl = document.getElementById("plant-status-list");
+
     const bounds = [];
     const plantEntries = [];
+    const areaEntries = []; // { layer, category, isLine }
+    const activeAreaCategories = new Set();
+    const activePlantStatuses = new Set();
     const iconUrlCache = new Map();
     let sizeMode = "current";
+
+    const DEFAULT_AREA_STYLE = {
+      color: "#38bdf8",
+      fillColor: "#20c997",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.25,
+      fill: true
+    };
+
+    const stStrokeEl = document.getElementById("st-stroke");
+    const stFillEl = document.getElementById("st-fill");
+    const stWeightEl = document.getElementById("st-weight");
+    const stStrokeOpEl = document.getElementById("st-stroke-op");
+    const stFillOpEl = document.getElementById("st-fill-op");
+    const stFillOnEl = document.getElementById("st-fill-on");
+
+    function getCurrentAreaStyle() {
+      const fillEnabled = stFillOnEl.checked;
+      return {
+        color: stStrokeEl.value,
+        fillColor: stFillEl.value,
+        weight: parseFloat(stWeightEl.value),
+        opacity: parseFloat(stStrokeOpEl.value),
+        fill: fillEnabled,
+        fillOpacity: fillEnabled ? parseFloat(stFillOpEl.value) : 0
+      };
+    }
+
+    function applyAreaStyles() {
+      const s = getCurrentAreaStyle();
+      for (const entry of areaEntries) {
+        const style = entry.isLine
+          ? { color: s.color, weight: s.weight, opacity: s.opacity, fill: false, dashArray: "6,4" }
+          : s;
+        if (typeof entry.layer.setStyle === "function") {
+          entry.layer.setStyle(style);
+        }
+      }
+    }
+
+    [stStrokeEl, stFillEl, stWeightEl, stStrokeOpEl, stFillOpEl, stFillOnEl].forEach((el) => {
+      el.addEventListener("input", applyAreaStyles);
+      el.addEventListener("change", applyAreaStyles);
+    });
+
+    document.getElementById("st-apply-reset").addEventListener("click", () => {
+      stStrokeEl.value = DEFAULT_AREA_STYLE.color;
+      stFillEl.value = DEFAULT_AREA_STYLE.fillColor;
+      stWeightEl.value = String(DEFAULT_AREA_STYLE.weight);
+      stStrokeOpEl.value = String(DEFAULT_AREA_STYLE.opacity);
+      stFillOpEl.value = String(DEFAULT_AREA_STYLE.fillOpacity);
+      stFillOnEl.checked = DEFAULT_AREA_STYLE.fill;
+      applyAreaStyles();
+    });
+
+    function syncAreaVisibility() {
+      for (const entry of areaEntries) {
+        const show = activeAreaCategories.has(entry.category);
+        if (show && !areasLayer.hasLayer(entry.layer)) areasLayer.addLayer(entry.layer);
+        if (!show && areasLayer.hasLayer(entry.layer)) areasLayer.removeLayer(entry.layer);
+      }
+    }
+
+    function syncPlantVisibility() {
+      for (const entry of plantEntries) {
+        const show = activePlantStatuses.has(entry.status);
+        if (show && !plantsLayer.hasLayer(entry.marker)) plantsLayer.addLayer(entry.marker);
+        if (!show && plantsLayer.hasLayer(entry.marker)) plantsLayer.removeLayer(entry.marker);
+      }
+    }
+
+    function renderAreaLayerControls() {
+      const counts = new Map();
+      for (const e of areaEntries) counts.set(e.category, (counts.get(e.category) || 0) + 1);
+      const cats = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+      if (!cats.length) {
+        areaLayerListEl.innerHTML = `<span style="color:#64748b;font-size:11px;">No areas loaded</span>`;
+        return;
+      }
+      areaLayerListEl.innerHTML = "";
+      for (const cat of cats) {
+        activeAreaCategories.add(cat);
+        const label = document.createElement("label");
+        label.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.addEventListener("change", () => {
+          if (cb.checked) activeAreaCategories.add(cat);
+          else activeAreaCategories.delete(cat);
+          syncAreaVisibility();
+        });
+        const text = document.createElement("span");
+        text.textContent = cat;
+        const cnt = document.createElement("span");
+        cnt.className = "count";
+        cnt.textContent = `(${counts.get(cat)})`;
+        label.append(cb, text, cnt);
+        areaLayerListEl.appendChild(label);
+      }
+    }
+
+    document.getElementById("areas-all").addEventListener("click", () => {
+      for (const e of areaEntries) activeAreaCategories.add(e.category);
+      areaLayerListEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = true));
+      syncAreaVisibility();
+    });
+
+    document.getElementById("areas-none").addEventListener("click", () => {
+      activeAreaCategories.clear();
+      areaLayerListEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+      syncAreaVisibility();
+    });
+
+    function renderPlantStatusControls() {
+      const counts = new Map();
+      for (const e of plantEntries) counts.set(e.status, (counts.get(e.status) || 0) + 1);
+      const order = ["living", "dead", "unknown"];
+      const statuses = [...counts.keys()].sort((a, b) => {
+        const ia = order.indexOf(a);
+        const ib = order.indexOf(b);
+        if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        return a.localeCompare(b);
+      });
+      if (!statuses.length) {
+        plantStatusListEl.innerHTML = `<span style="color:#64748b;font-size:11px;">No plants loaded</span>`;
+        return;
+      }
+      plantStatusListEl.innerHTML = "";
+      for (const st of statuses) {
+        activePlantStatuses.add(st);
+        const label = document.createElement("label");
+        label.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.addEventListener("change", () => {
+          if (cb.checked) activePlantStatuses.add(st);
+          else activePlantStatuses.delete(st);
+          syncPlantVisibility();
+        });
+        const text = document.createElement("span");
+        text.textContent = st;
+        const cnt = document.createElement("span");
+        cnt.className = "count";
+        cnt.textContent = `(${counts.get(st)})`;
+        label.append(cb, text, cnt);
+        plantStatusListEl.appendChild(label);
+      }
+    }
 
     function applyBasemap(mode) {
       map.removeLayer(osmLayer);
@@ -148,6 +455,31 @@
     const esc = (s) => String(s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function normalizePlantStatus(raw) {
+      const s = norm(raw).toLowerCase();
+      if (!s || ["unknown", "?", "n/a", "na", "-"].includes(s)) return "unknown";
+      if (/\b(dead|died|removed|gone|deceased)\b/.test(s)) return "dead";
+      if (/\b(living|alive|live|healthy|established|thriving|planted|growing)\b/.test(s)) return "living";
+      return s;
+    }
+
+    function normalizeAreaCategory(cells, headers, geomType) {
+      const catIdx = findCol(headers, [
+        "layer", "category", "type", "feature", "kind", "class", "area type", "area_type", "name", "label"
+      ]);
+      const raw = catIdx >= 0 ? norm(cells[catIdx]).toLowerCase() : "";
+      if (raw) {
+        if (raw.includes("deck")) return "deck";
+        if (raw.includes("build") || raw.includes("house") || raw.includes("shed") || raw.includes("struct")) return "buildings";
+        if (raw.includes("path") || raw.includes("trail") || raw.includes("walk")) return "pathways";
+        if (raw.includes("pave") || raw.includes("drive") || raw.includes("concrete") || raw.includes("patio") || raw.includes("asphalt")) return "pavement";
+        if (raw.includes("bed") || raw.includes("garden") || raw.includes("planter")) return "beds";
+        if (raw.includes("fence") || raw.includes("wall")) return "fences";
+        return raw;
+      }
+      return geomType === "LineString" ? "pathways" : "other";
+    }
 
     function isDisabledIconValue(val) {
       const lower = norm(val).toLowerCase();
@@ -211,7 +543,7 @@
     }
 
     function findHeaderRow(rows) {
-      const keys = ["species", "latitude", "longitude", "current size (dia m)", "full size (dia m)", "icon filename", "geom_4326_geojson"];
+      const keys = ["species", "latitude", "longitude", "current size (dia m)", "full size (dia m)", "icon filename", "geom_4326_geojson", "status"];
       for (let i = 0; i < Math.min(rows.length, 15); i++) {
         if (rows[i].some((c) => keys.includes(norm(c).toLowerCase()))) return i;
       }
@@ -305,18 +637,34 @@
         if (!rawJson) continue;
         let geom;
         try { geom = JSON.parse(rawJson); } catch { continue; }
-        const layer = geom.type === "LineString"
+        const isLine = geom.type === "LineString";
+        const category = normalizeAreaCategory(cells, headers, geom.type);
+
+        const layer = isLine
           ? L.polyline(geom.coordinates.map(([lon, lat]) => [lat, lon]), {
-              color: "#f97316", weight: 3, dashArray: "6,4", fill: false
+              color: DEFAULT_AREA_STYLE.color,
+              weight: DEFAULT_AREA_STYLE.weight,
+              opacity: DEFAULT_AREA_STYLE.opacity,
+              dashArray: "6,4",
+              fill: false
             })
           : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
-              style: { color: "#38bdf8", weight: 2, fillColor: "#20c997", fillOpacity: 0.25 }
+              style: { ...DEFAULT_AREA_STYLE }
             });
+
+        const popup = buildPopup(headers, cells);
+        if (popup) layer.bindPopup(popup);
+
         layer.addTo(areasLayer);
+        areaEntries.push({ layer, category, isLine });
+
         const b = layer.getBounds?.();
         if (b && b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
         count++;
       }
+
+      renderAreaLayerControls();
+      applyAreaStyles();
       return count;
     }
 
@@ -328,6 +676,7 @@
       const hIdx = findHeaderRow(rows);
       const headers = rows[hIdx].map(norm);
       const spIdx = findCol(headers, ["species", "taxon", "plant", "name"]);
+      const statusIdx = findCol(headers, ["status", "health", "condition", "state", "alive"]);
       const iconIdx = findIconCol(headers);
       let plotted = 0;
       let skipped = 0;
@@ -340,6 +689,7 @@
 
         const species = spIdx >= 0 ? cells[spIdx] : "";
         const explicitIcon = iconIdx >= 0 ? cells[iconIdx] : "";
+        const status = normalizePlantStatus(statusIdx >= 0 ? cells[statusIdx] : "");
         const sizes = parsePlantSizes(cells, headers);
 
         const marker = L.marker([pt.lat, pt.lon]).addTo(plantsLayer);
@@ -350,6 +700,7 @@
           marker,
           lat: pt.lat,
           alt: species || "plant",
+          status,
           currentDiamM: sizes.current,
           fullDiamM: sizes.full,
           iconUrl: DEFAULT_ICON_URL
@@ -370,6 +721,7 @@
         plotted++;
       }
 
+      renderPlantStatusControls();
       Promise.all(pendingLookups).catch(() => {});
       return { plotted, skipped };
     }
