@@ -180,9 +180,10 @@
 
     .style-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .btn-small {
       font: inherit;
@@ -194,6 +195,26 @@
       cursor: pointer;
     }
     .btn-small:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .btn-primary:hover { background: #1e293b; }
+
+    #export-output {
+      display: none;
+      width: 100%;
+      min-height: 110px;
+      margin-top: 6px;
+      padding: 6px;
+      font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #f8fafc;
+      color: #0f172a;
+      resize: vertical;
+    }
 
     .plant-sprite-wrap { background: transparent; border: none; }
     .plant-sprite-img {
@@ -235,7 +256,9 @@
             <button type="button" class="btn-small" id="areas-all">All On</button>
             <button type="button" class="btn-small" id="areas-none">All Off</button>
             <button type="button" class="btn-small" id="st-apply-reset">Reset Colors</button>
+            <button type="button" class="btn-small btn-primary" id="st-export">Export Styles</button>
           </div>
+          <textarea id="export-output" readonly aria-label="Exported category styles JSON"></textarea>
         </div>
 
         <div>
@@ -280,6 +303,8 @@
     const statusEl = document.getElementById("status");
     const areaLayerListEl = document.getElementById("area-layer-list");
     const plantStatusListEl = document.getElementById("plant-status-list");
+    const exportOutputEl = document.getElementById("export-output");
+    const exportBtnEl = document.getElementById("st-export");
 
     const bounds = [];
     const plantEntries = [];
@@ -289,15 +314,15 @@
     const iconUrlCache = new Map();
     let sizeMode = "current";
 
-    const CATEGORY_ORDER = ["deck", "buildings", "pavement", "pathways", "fences"];
+    const CATEGORY_ORDER = ["deck", "building", "pavement", "pathway", "fence"];
 
     const DEFAULT_CATEGORY_STYLES = {
-      deck:      { color: "#92400e", fillColor: "#d97706", weight: 2, opacity: 1, fillOpacity: 0.35, fill: true },
-      buildings: { color: "#334155", fillColor: "#64748b", weight: 2, opacity: 1, fillOpacity: 0.45, fill: true },
-      pavement:  { color: "#475569", fillColor: "#94a3b8", weight: 1.5, opacity: 1, fillOpacity: 0.35, fill: true },
-      pathways:  { color: "#ea580c", fillColor: "#fdba74", weight: 2.5, opacity: 1, fillOpacity: 0.3, fill: true },
-      fences:    { color: "#78350f", fillColor: "#a16207", weight: 3, opacity: 1, fillOpacity: 0.2, fill: false },
-      other:     { color: "#0284c7", fillColor: "#20c997", weight: 2, opacity: 1, fillOpacity: 0.25, fill: true }
+      deck:     { color: "#92400e", fillColor: "#d97706", weight: 2, opacity: 1, fillOpacity: 0.35, fill: true },
+      building: { color: "#334155", fillColor: "#64748b", weight: 2, opacity: 1, fillOpacity: 0.45, fill: true },
+      pavement: { color: "#475569", fillColor: "#94a3b8", weight: 1.5, opacity: 1, fillOpacity: 0.35, fill: true },
+      pathway:  { color: "#ea580c", fillColor: "#fdba74", weight: 2.5, opacity: 1, fillOpacity: 0.3, fill: true },
+      fence:    { color: "#78350f", fillColor: "#a16207", weight: 3, opacity: 1, fillOpacity: 0.2, fill: false },
+      other:    { color: "#0284c7", fillColor: "#20c997", weight: 2, opacity: 1, fillOpacity: 0.25, fill: true }
     };
 
     const categoryStyles = new Map();
@@ -315,7 +340,7 @@
       for (const entry of areaEntries) {
         if (entry.category !== cat) continue;
         const style = entry.isLine
-          ? { color: s.color, weight: s.weight, opacity: s.opacity, fill: false, dashArray: cat === "pathways" ? "6,4" : null }
+          ? { color: s.color, weight: s.weight, opacity: s.opacity, fill: false, dashArray: cat === "pathway" ? "6,4" : null }
           : { color: s.color, fillColor: s.fillColor, weight: s.weight, opacity: s.opacity, fill: s.fill, fillOpacity: s.fill ? s.fillOpacity : 0 };
         if (typeof entry.layer.setStyle === "function") {
           entry.layer.setStyle(style);
@@ -348,7 +373,6 @@
       const counts = new Map();
       for (const e of areaEntries) counts.set(e.category, (counts.get(e.category) || 0) + 1);
 
-      // Always display the 5 core categories, plus any extra categories found in the TSV
       const catSet = new Set(CATEGORY_ORDER);
       for (const k of counts.keys()) catSet.add(k);
       const cats = [...catSet].sort((a, b) => {
@@ -367,7 +391,6 @@
         const card = document.createElement("div");
         card.className = "cat-card";
 
-        // Header row: checkbox + swatch + name + count
         const header = document.createElement("div");
         header.className = "cat-header";
 
@@ -399,7 +422,6 @@
         toggleLabel.append(cb, swatch, nameSpan, countSpan);
         header.appendChild(toggleLabel);
 
-        // Controls row: border, fill, width, opacity, fill toggle
         const controls = document.createElement("div");
         controls.className = "cat-controls";
 
@@ -495,6 +517,26 @@
       renderAreaLayerControls();
     });
 
+    exportBtnEl.addEventListener("click", async () => {
+      const exported = {};
+      const keys = new Set([...CATEGORY_ORDER, "other", ...categoryStyles.keys()]);
+      for (const k of keys) {
+        exported[k] = getCategoryStyle(k);
+      }
+      const json = JSON.stringify(exported, null, 2);
+      exportOutputEl.value = json;
+      exportOutputEl.style.display = "block";
+      exportOutputEl.select();
+      try {
+        await navigator.clipboard.writeText(json);
+        const orig = exportBtnEl.textContent;
+        exportBtnEl.textContent = "Copied!";
+        setTimeout(() => (exportBtnEl.textContent = orig), 1500);
+      } catch {
+        // Fallback: text is already selected in the textarea
+      }
+    });
+
     function renderPlantStatusControls() {
       const counts = new Map();
       for (const e of plantEntries) counts.set(e.status, (counts.get(e.status) || 0) + 1);
@@ -579,20 +621,35 @@
       return s;
     }
 
+    function matchCategoryKeyword(raw) {
+      const s = norm(raw).toLowerCase();
+      if (!s) return null;
+      if (s === "deck" || s.includes("deck")) return "deck";
+      if (s === "building" || s.includes("build") || s.includes("house") || s.includes("shed") || s.includes("struct")) return "building";
+      if (s === "pavement" || s.includes("pave") || s.includes("drive") || s.includes("concrete") || s.includes("patio") || s.includes("asphalt")) return "pavement";
+      if (s === "pathway" || s.includes("path") || s.includes("trail") || s.includes("walk")) return "pathway";
+      if (s === "fence" || s.includes("fence") || s.includes("wall") || s.includes("gate")) return "fence";
+      return null;
+    }
+
     function normalizeAreaCategory(cells, headers, geomType) {
       const catIdx = findCol(headers, [
-        "layer", "category", "type", "feature", "kind", "class", "area type", "area_type", "name", "label"
+        "layer", "category", "type", "feature", "kind", "class",
+        "area type", "area_type", "area category", "area_category",
+        "group", "name", "label", "notes", "description"
       ]);
-      const raw = catIdx >= 0 ? norm(cells[catIdx]).toLowerCase() : "";
-      if (raw) {
-        if (raw.includes("deck")) return "deck";
-        if (raw.includes("build") || raw.includes("house") || raw.includes("shed") || raw.includes("struct")) return "buildings";
-        if (raw.includes("pave") || raw.includes("drive") || raw.includes("concrete") || raw.includes("patio") || raw.includes("asphalt")) return "pavement";
-        if (raw.includes("path") || raw.includes("trail") || raw.includes("walk")) return "pathways";
-        if (raw.includes("fence") || raw.includes("wall") || raw.includes("gate")) return "fences";
-        return raw;
+      if (catIdx >= 0) {
+        const hit = matchCategoryKeyword(cells[catIdx]);
+        if (hit) return hit;
       }
-      return geomType === "LineString" ? "pathways" : "other";
+
+      for (const cell of cells) {
+        if (!cell || cell.startsWith("{")) continue;
+        const hit = matchCategoryKeyword(cell);
+        if (hit) return hit;
+      }
+
+      return geomType === "LineString" ? "pathway" : "other";
     }
 
     function isDisabledIconValue(val) {
@@ -760,7 +817,7 @@
               color: s.color,
               weight: s.weight,
               opacity: s.opacity,
-              dashArray: category === "pathways" ? "6,4" : null,
+              dashArray: category === "pathway" ? "6,4" : null,
               fill: false
             })
           : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
