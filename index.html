@@ -18,7 +18,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: min(94vw, 400px);
+      max-width: min(94vw, 360px);
       font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
     }
@@ -52,7 +52,6 @@
       cursor: pointer;
     }
 
-    /* Collapsible Layers & Style panel */
     details.hud-details {
       background: rgba(255, 255, 255, 0.95);
       border: 1px solid #cbd5e1;
@@ -116,34 +115,34 @@
       font-size: 11px;
     }
 
-    /* Per-category area cards */
+    /* Compact layer rows + expandable pencil editor */
     .cat-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 3px;
     }
-    .cat-card {
+    .cat-row {
       border: 1px solid #e2e8f0;
       border-radius: 4px;
       background: #f8fafc;
-      padding: 5px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+      overflow: hidden;
     }
     .cat-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      padding: 4px 6px;
     }
     .cat-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 500;
       text-transform: capitalize;
+      flex: 1;
+      min-width: 0;
     }
     .cat-swatch {
       width: 10px;
@@ -151,14 +150,48 @@
       border-radius: 2px;
       border: 1px solid rgba(0, 0, 0, 0.25);
       display: inline-block;
+      flex-shrink: 0;
+    }
+    .cat-count {
+      color: #64748b;
+      font-size: 11px;
+      margin-left: auto;
+    }
+    .pencil-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      border-radius: 3px;
+      padding: 1px 4px;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .pencil-btn:hover,
+    .pencil-btn[aria-expanded="true"] {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    .cat-editor {
+      display: none;
+      padding: 6px 8px 7px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      color: #334155;
+    }
+    .cat-editor.open {
+      display: flex;
     }
     .cat-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px 10px;
-      font-size: 11px;
-      color: #334155;
     }
     .cat-controls label {
       display: inline-flex;
@@ -175,7 +208,7 @@
       cursor: pointer;
     }
     .cat-controls input[type="range"] {
-      width: 52px;
+      width: 58px;
     }
 
     .style-actions {
@@ -248,14 +281,14 @@
       <summary>Layers &amp; Filters</summary>
       <div class="drawer-body">
         <div>
-          <div class="section-title">Area Layers &amp; Individual Styles</div>
+          <div class="section-title">Area Layers</div>
           <div id="area-layer-list" class="cat-list">
             <span style="color:#64748b;font-size:11px;">Loading…</span>
           </div>
           <div class="style-actions">
             <button type="button" class="btn-small" id="areas-all">All On</button>
             <button type="button" class="btn-small" id="areas-none">All Off</button>
-            <button type="button" class="btn-small" id="st-apply-reset">Reset Colors</button>
+            <button type="button" class="btn-small" id="st-apply-reset">Reset Temp</button>
             <button type="button" class="btn-small btn-primary" id="st-export">Export Styles</button>
           </div>
           <textarea id="export-output" readonly aria-label="Exported category styles JSON"></textarea>
@@ -308,31 +341,80 @@
 
     const bounds = [];
     const plantEntries = [];
-    const areaEntries = []; // { layer, category, isLine }
+    const areaEntries = [];
     const activeAreaCategories = new Set();
     const activePlantStatuses = new Set();
+    const openEditors = new Set();
     const iconUrlCache = new Map();
     let sizeMode = "current";
 
     const CATEGORY_ORDER = ["deck", "building", "pavement", "pathway", "fence"];
 
     const DEFAULT_CATEGORY_STYLES = {
-      deck:     { color: "#92400e", fillColor: "#d97706", weight: 2, opacity: 1, fillOpacity: 0.35, fill: true },
-      building: { color: "#334155", fillColor: "#64748b", weight: 2, opacity: 1, fillOpacity: 0.45, fill: true },
-      pavement: { color: "#475569", fillColor: "#94a3b8", weight: 1.5, opacity: 1, fillOpacity: 0.35, fill: true },
-      pathway:  { color: "#ea580c", fillColor: "#fdba74", weight: 2.5, opacity: 1, fillOpacity: 0.3, fill: true },
-      fence:    { color: "#78350f", fillColor: "#a16207", weight: 3, opacity: 1, fillOpacity: 0.2, fill: false },
-      other:    { color: "#0284c7", fillColor: "#20c997", weight: 2, opacity: 1, fillOpacity: 0.25, fill: true }
+      deck: {
+        color: "#000000",
+        fillColor: "#929292",
+        weight: 0,
+        opacity: 1,
+        fillOpacity: 0.7,
+        fill: true
+      },
+      building: {
+        color: "#7a7466",
+        fillColor: "#ead8c3",
+        weight: 1.5,
+        opacity: 1,
+        fillOpacity: 1,
+        fill: true
+      },
+      pavement: {
+        color: "#475569",
+        fillColor: "#606060",
+        weight: 0,
+        opacity: 1,
+        fillOpacity: 0.7,
+        fill: true
+      },
+      pathway: {
+        color: "#ea580c",
+        fillColor: "#b2a075",
+        weight: 0,
+        opacity: 1,
+        fillOpacity: 0.7,
+        fill: true
+      },
+      fence: {
+        color: "#606060",
+        fillColor: "#a16207",
+        weight: 1.5,
+        opacity: 1,
+        fillOpacity: 1,
+        fill: false
+      },
+      other: {
+        color: "#0284c7",
+        fillColor: "#20c997",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.25,
+        fill: true
+      }
     };
 
-    const categoryStyles = new Map();
+    // Temporary in-memory overrides only (never saved to localStorage/disk)
+    const tempCategoryStyles = new Map();
 
     function getCategoryStyle(cat) {
-      if (!categoryStyles.has(cat)) {
+      if (tempCategoryStyles.has(cat)) return tempCategoryStyles.get(cat);
+      return DEFAULT_CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLES.other;
+    }
+
+    function ensureTempStyle(cat) {
+      if (!tempCategoryStyles.has(cat)) {
         const base = DEFAULT_CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLES.other;
-        categoryStyles.set(cat, { ...base });
+        tempCategoryStyles.set(cat, { ...base });
       }
-      return categoryStyles.get(cat);
+      return tempCategoryStyles.get(cat);
     }
 
     function applyStyleForCategory(cat) {
@@ -349,7 +431,7 @@
     }
 
     function applyAllCategoryStyles() {
-      const seen = new Set(areaEntries.map((e) => e.category));
+      const seen = new Set([...CATEGORY_ORDER, "other", ...areaEntries.map((e) => e.category)]);
       for (const cat of seen) applyStyleForCategory(cat);
     }
 
@@ -388,8 +470,8 @@
         const count = counts.get(cat) || 0;
         if (!activeAreaCategories.has(cat)) activeAreaCategories.add(cat);
 
-        const card = document.createElement("div");
-        card.className = "cat-card";
+        const row = document.createElement("div");
+        row.className = "cat-row";
 
         const header = document.createElement("div");
         header.className = "cat-header";
@@ -416,11 +498,30 @@
         nameSpan.textContent = cat;
 
         const countSpan = document.createElement("span");
-        countSpan.className = "count";
+        countSpan.className = "cat-count";
         countSpan.textContent = `(${count})`;
 
         toggleLabel.append(cb, swatch, nameSpan, countSpan);
-        header.appendChild(toggleLabel);
+
+        const pencilBtn = document.createElement("button");
+        pencilBtn.type = "button";
+        pencilBtn.className = "pencil-btn";
+        pencilBtn.title = `Edit ${cat} color & opacity (temporary)`;
+        pencilBtn.setAttribute("aria-label", `Edit ${cat} color and opacity`);
+        const isOpen = openEditors.has(cat);
+        pencilBtn.setAttribute("aria-expanded", String(isOpen));
+        pencilBtn.textContent = "✎";
+
+        const editor = document.createElement("div");
+        editor.className = `cat-editor${isOpen ? " open" : ""}`;
+
+        pencilBtn.addEventListener("click", () => {
+          const nowOpen = !editor.classList.contains("open");
+          editor.classList.toggle("open", nowOpen);
+          pencilBtn.setAttribute("aria-expanded", String(nowOpen));
+          if (nowOpen) openEditors.add(cat);
+          else openEditors.delete(cat);
+        });
 
         const controls = document.createElement("div");
         controls.className = "cat-controls";
@@ -431,9 +532,10 @@
         strokeInput.type = "color";
         strokeInput.value = s.color;
         strokeInput.addEventListener("input", () => {
-          s.color = strokeInput.value;
-          swatch.style.borderColor = s.color;
-          if (!s.fill) swatch.style.background = s.color;
+          const t = ensureTempStyle(cat);
+          t.color = strokeInput.value;
+          swatch.style.borderColor = t.color;
+          if (!t.fill) swatch.style.background = t.color;
           applyStyleForCategory(cat);
         });
         strokeWrap.appendChild(strokeInput);
@@ -444,8 +546,9 @@
         fillInput.type = "color";
         fillInput.value = s.fillColor;
         fillInput.addEventListener("input", () => {
-          s.fillColor = fillInput.value;
-          if (s.fill) swatch.style.background = s.fillColor;
+          const t = ensureTempStyle(cat);
+          t.fillColor = fillInput.value;
+          if (t.fill) swatch.style.background = t.fillColor;
           applyStyleForCategory(cat);
         });
         fillWrap.appendChild(fillInput);
@@ -459,13 +562,14 @@
         widthInput.step = "0.5";
         widthInput.value = String(s.weight);
         widthInput.addEventListener("input", () => {
-          s.weight = parseFloat(widthInput.value);
+          const t = ensureTempStyle(cat);
+          t.weight = parseFloat(widthInput.value);
           applyStyleForCategory(cat);
         });
         widthWrap.appendChild(widthInput);
 
         const opWrap = document.createElement("label");
-        opWrap.textContent = "Op";
+        opWrap.textContent = "Fill Op";
         const opInput = document.createElement("input");
         opInput.type = "range";
         opInput.min = "0";
@@ -473,25 +577,45 @@
         opInput.step = "0.05";
         opInput.value = String(s.fillOpacity);
         opInput.addEventListener("input", () => {
-          s.fillOpacity = parseFloat(opInput.value);
+          const t = ensureTempStyle(cat);
+          t.fillOpacity = parseFloat(opInput.value);
           applyStyleForCategory(cat);
         });
         opWrap.appendChild(opInput);
+
+        const borderOpWrap = document.createElement("label");
+        borderOpWrap.textContent = "Border Op";
+        const borderOpInput = document.createElement("input");
+        borderOpInput.type = "range";
+        borderOpInput.min = "0";
+        borderOpInput.max = "1";
+        borderOpInput.step = "0.05";
+        borderOpInput.value = String(s.opacity);
+        borderOpInput.addEventListener("input", () => {
+          const t = ensureTempStyle(cat);
+          t.opacity = parseFloat(borderOpInput.value);
+          applyStyleForCategory(cat);
+        });
+        borderOpWrap.appendChild(borderOpInput);
 
         const fillOnWrap = document.createElement("label");
         const fillOnCb = document.createElement("input");
         fillOnCb.type = "checkbox";
         fillOnCb.checked = s.fill;
         fillOnCb.addEventListener("change", () => {
-          s.fill = fillOnCb.checked;
-          swatch.style.background = s.fill ? s.fillColor : s.color;
+          const t = ensureTempStyle(cat);
+          t.fill = fillOnCb.checked;
+          swatch.style.background = t.fill ? t.fillColor : t.color;
           applyStyleForCategory(cat);
         });
         fillOnWrap.append(fillOnCb, document.createTextNode("Fill"));
 
-        controls.append(strokeWrap, fillWrap, widthWrap, opWrap, fillOnWrap);
-        card.append(header, controls);
-        areaLayerListEl.appendChild(card);
+        controls.append(strokeWrap, fillWrap, widthWrap, opWrap, borderOpWrap, fillOnWrap);
+        editor.appendChild(controls);
+
+        header.append(toggleLabel, pencilBtn);
+        row.append(header, editor);
+        areaLayerListEl.appendChild(row);
       }
     }
 
@@ -512,14 +636,14 @@
     });
 
     document.getElementById("st-apply-reset").addEventListener("click", () => {
-      categoryStyles.clear();
+      tempCategoryStyles.clear();
       applyAllCategoryStyles();
       renderAreaLayerControls();
     });
 
     exportBtnEl.addEventListener("click", async () => {
       const exported = {};
-      const keys = new Set([...CATEGORY_ORDER, "other", ...categoryStyles.keys()]);
+      const keys = new Set([...CATEGORY_ORDER, "other", ...tempCategoryStyles.keys()]);
       for (const k of keys) {
         exported[k] = getCategoryStyle(k);
       }
