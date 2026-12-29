@@ -18,7 +18,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: min(92vw, 380px);
+      max-width: min(94vw, 400px);
       font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
     }
@@ -86,7 +86,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 60vh;
+      max-height: 68vh;
       overflow-y: auto;
     }
 
@@ -116,31 +116,68 @@
       font-size: 11px;
     }
 
-    .style-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px 10px;
-      align-items: center;
+    /* Per-category area cards */
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .style-field {
+    .cat-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      background: #f8fafc;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cat-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
+      gap: 8px;
     }
-    .style-field input[type="color"] {
-      width: 28px;
-      height: 20px;
+    .cat-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .cat-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      display: inline-block;
+    }
+    .cat-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 11px;
+      color: #334155;
+    }
+    .cat-controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .cat-controls input[type="color"] {
+      width: 22px;
+      height: 16px;
       padding: 0;
       border: 1px solid #cbd5e1;
-      border-radius: 3px;
+      border-radius: 2px;
       background: none;
       cursor: pointer;
     }
-    .style-field input[type="range"] {
-      width: 78px;
+    .cat-controls input[type="range"] {
+      width: 52px;
     }
+
     .style-actions {
       display: flex;
       align-items: center;
@@ -190,13 +227,14 @@
       <summary>Layers &amp; Filters</summary>
       <div class="drawer-body">
         <div>
-          <div class="section-title">Area Layers</div>
-          <div id="area-layer-list" class="check-grid">
+          <div class="section-title">Area Layers &amp; Individual Styles</div>
+          <div id="area-layer-list" class="cat-list">
             <span style="color:#64748b;font-size:11px;">Loading…</span>
           </div>
           <div class="style-actions">
-            <button type="button" class="btn-small" id="areas-all">All</button>
-            <button type="button" class="btn-small" id="areas-none">None</button>
+            <button type="button" class="btn-small" id="areas-all">All On</button>
+            <button type="button" class="btn-small" id="areas-none">All Off</button>
+            <button type="button" class="btn-small" id="st-apply-reset">Reset Colors</button>
           </div>
         </div>
 
@@ -204,21 +242,6 @@
           <div class="section-title">Plant Status</div>
           <div id="plant-status-list" class="check-grid">
             <span style="color:#64748b;font-size:11px;">Loading…</span>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-title">Temp Area Style (All Areas)</div>
-          <div class="style-grid">
-            <label class="style-field">Border <input id="st-stroke" type="color" value="#38bdf8" /></label>
-            <label class="style-field">Fill <input id="st-fill" type="color" value="#20c997" /></label>
-            <label class="style-field">Width <input id="st-weight" type="range" min="0" max="8" step="0.5" value="2" /></label>
-            <label class="style-field">Border Op. <input id="st-stroke-op" type="range" min="0" max="1" step="0.05" value="1" /></label>
-            <label class="style-field">Fill Op. <input id="st-fill-op" type="range" min="0" max="1" step="0.05" value="0.25" /></label>
-            <label class="style-field">Show Fill <input id="st-fill-on" type="checkbox" checked /></label>
-          </div>
-          <div class="style-actions">
-            <button type="button" class="btn-small" id="st-apply-reset">Reset Style</button>
           </div>
         </div>
       </div>
@@ -266,60 +289,44 @@
     const iconUrlCache = new Map();
     let sizeMode = "current";
 
-    const DEFAULT_AREA_STYLE = {
-      color: "#38bdf8",
-      fillColor: "#20c997",
-      weight: 2,
-      opacity: 1,
-      fillOpacity: 0.25,
-      fill: true
+    const CATEGORY_ORDER = ["deck", "buildings", "pavement", "pathways", "fences"];
+
+    const DEFAULT_CATEGORY_STYLES = {
+      deck:      { color: "#92400e", fillColor: "#d97706", weight: 2, opacity: 1, fillOpacity: 0.35, fill: true },
+      buildings: { color: "#334155", fillColor: "#64748b", weight: 2, opacity: 1, fillOpacity: 0.45, fill: true },
+      pavement:  { color: "#475569", fillColor: "#94a3b8", weight: 1.5, opacity: 1, fillOpacity: 0.35, fill: true },
+      pathways:  { color: "#ea580c", fillColor: "#fdba74", weight: 2.5, opacity: 1, fillOpacity: 0.3, fill: true },
+      fences:    { color: "#78350f", fillColor: "#a16207", weight: 3, opacity: 1, fillOpacity: 0.2, fill: false },
+      other:     { color: "#0284c7", fillColor: "#20c997", weight: 2, opacity: 1, fillOpacity: 0.25, fill: true }
     };
 
-    const stStrokeEl = document.getElementById("st-stroke");
-    const stFillEl = document.getElementById("st-fill");
-    const stWeightEl = document.getElementById("st-weight");
-    const stStrokeOpEl = document.getElementById("st-stroke-op");
-    const stFillOpEl = document.getElementById("st-fill-op");
-    const stFillOnEl = document.getElementById("st-fill-on");
+    const categoryStyles = new Map();
 
-    function getCurrentAreaStyle() {
-      const fillEnabled = stFillOnEl.checked;
-      return {
-        color: stStrokeEl.value,
-        fillColor: stFillEl.value,
-        weight: parseFloat(stWeightEl.value),
-        opacity: parseFloat(stStrokeOpEl.value),
-        fill: fillEnabled,
-        fillOpacity: fillEnabled ? parseFloat(stFillOpEl.value) : 0
-      };
+    function getCategoryStyle(cat) {
+      if (!categoryStyles.has(cat)) {
+        const base = DEFAULT_CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLES.other;
+        categoryStyles.set(cat, { ...base });
+      }
+      return categoryStyles.get(cat);
     }
 
-    function applyAreaStyles() {
-      const s = getCurrentAreaStyle();
+    function applyStyleForCategory(cat) {
+      const s = getCategoryStyle(cat);
       for (const entry of areaEntries) {
+        if (entry.category !== cat) continue;
         const style = entry.isLine
-          ? { color: s.color, weight: s.weight, opacity: s.opacity, fill: false, dashArray: "6,4" }
-          : s;
+          ? { color: s.color, weight: s.weight, opacity: s.opacity, fill: false, dashArray: cat === "pathways" ? "6,4" : null }
+          : { color: s.color, fillColor: s.fillColor, weight: s.weight, opacity: s.opacity, fill: s.fill, fillOpacity: s.fill ? s.fillOpacity : 0 };
         if (typeof entry.layer.setStyle === "function") {
           entry.layer.setStyle(style);
         }
       }
     }
 
-    [stStrokeEl, stFillEl, stWeightEl, stStrokeOpEl, stFillOpEl, stFillOnEl].forEach((el) => {
-      el.addEventListener("input", applyAreaStyles);
-      el.addEventListener("change", applyAreaStyles);
-    });
-
-    document.getElementById("st-apply-reset").addEventListener("click", () => {
-      stStrokeEl.value = DEFAULT_AREA_STYLE.color;
-      stFillEl.value = DEFAULT_AREA_STYLE.fillColor;
-      stWeightEl.value = String(DEFAULT_AREA_STYLE.weight);
-      stStrokeOpEl.value = String(DEFAULT_AREA_STYLE.opacity);
-      stFillOpEl.value = String(DEFAULT_AREA_STYLE.fillOpacity);
-      stFillOnEl.checked = DEFAULT_AREA_STYLE.fill;
-      applyAreaStyles();
-    });
+    function applyAllCategoryStyles() {
+      const seen = new Set(areaEntries.map((e) => e.category));
+      for (const cat of seen) applyStyleForCategory(cat);
+    }
 
     function syncAreaVisibility() {
       for (const entry of areaEntries) {
@@ -340,44 +347,152 @@
     function renderAreaLayerControls() {
       const counts = new Map();
       for (const e of areaEntries) counts.set(e.category, (counts.get(e.category) || 0) + 1);
-      const cats = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-      if (!cats.length) {
-        areaLayerListEl.innerHTML = `<span style="color:#64748b;font-size:11px;">No areas loaded</span>`;
-        return;
-      }
+
+      // Always display the 5 core categories, plus any extra categories found in the TSV
+      const catSet = new Set(CATEGORY_ORDER);
+      for (const k of counts.keys()) catSet.add(k);
+      const cats = [...catSet].sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a);
+        const ib = CATEGORY_ORDER.indexOf(b);
+        if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        return a.localeCompare(b);
+      });
+
       areaLayerListEl.innerHTML = "";
       for (const cat of cats) {
-        activeAreaCategories.add(cat);
-        const label = document.createElement("label");
-        label.className = "check-item";
+        const s = getCategoryStyle(cat);
+        const count = counts.get(cat) || 0;
+        if (!activeAreaCategories.has(cat)) activeAreaCategories.add(cat);
+
+        const card = document.createElement("div");
+        card.className = "cat-card";
+
+        // Header row: checkbox + swatch + name + count
+        const header = document.createElement("div");
+        header.className = "cat-header";
+
+        const toggleLabel = document.createElement("label");
+        toggleLabel.className = "cat-toggle";
+
         const cb = document.createElement("input");
         cb.type = "checkbox";
-        cb.checked = true;
+        cb.checked = activeAreaCategories.has(cat);
+        cb.dataset.category = cat;
         cb.addEventListener("change", () => {
           if (cb.checked) activeAreaCategories.add(cat);
           else activeAreaCategories.delete(cat);
           syncAreaVisibility();
         });
-        const text = document.createElement("span");
-        text.textContent = cat;
-        const cnt = document.createElement("span");
-        cnt.className = "count";
-        cnt.textContent = `(${counts.get(cat)})`;
-        label.append(cb, text, cnt);
-        areaLayerListEl.appendChild(label);
+
+        const swatch = document.createElement("span");
+        swatch.className = "cat-swatch";
+        swatch.style.background = s.fill ? s.fillColor : s.color;
+        swatch.style.borderColor = s.color;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = cat;
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "count";
+        countSpan.textContent = `(${count})`;
+
+        toggleLabel.append(cb, swatch, nameSpan, countSpan);
+        header.appendChild(toggleLabel);
+
+        // Controls row: border, fill, width, opacity, fill toggle
+        const controls = document.createElement("div");
+        controls.className = "cat-controls";
+
+        const strokeWrap = document.createElement("label");
+        strokeWrap.textContent = "Border";
+        const strokeInput = document.createElement("input");
+        strokeInput.type = "color";
+        strokeInput.value = s.color;
+        strokeInput.addEventListener("input", () => {
+          s.color = strokeInput.value;
+          swatch.style.borderColor = s.color;
+          if (!s.fill) swatch.style.background = s.color;
+          applyStyleForCategory(cat);
+        });
+        strokeWrap.appendChild(strokeInput);
+
+        const fillWrap = document.createElement("label");
+        fillWrap.textContent = "Fill";
+        const fillInput = document.createElement("input");
+        fillInput.type = "color";
+        fillInput.value = s.fillColor;
+        fillInput.addEventListener("input", () => {
+          s.fillColor = fillInput.value;
+          if (s.fill) swatch.style.background = s.fillColor;
+          applyStyleForCategory(cat);
+        });
+        fillWrap.appendChild(fillInput);
+
+        const widthWrap = document.createElement("label");
+        widthWrap.textContent = "W";
+        const widthInput = document.createElement("input");
+        widthInput.type = "range";
+        widthInput.min = "0";
+        widthInput.max = "8";
+        widthInput.step = "0.5";
+        widthInput.value = String(s.weight);
+        widthInput.addEventListener("input", () => {
+          s.weight = parseFloat(widthInput.value);
+          applyStyleForCategory(cat);
+        });
+        widthWrap.appendChild(widthInput);
+
+        const opWrap = document.createElement("label");
+        opWrap.textContent = "Op";
+        const opInput = document.createElement("input");
+        opInput.type = "range";
+        opInput.min = "0";
+        opInput.max = "1";
+        opInput.step = "0.05";
+        opInput.value = String(s.fillOpacity);
+        opInput.addEventListener("input", () => {
+          s.fillOpacity = parseFloat(opInput.value);
+          applyStyleForCategory(cat);
+        });
+        opWrap.appendChild(opInput);
+
+        const fillOnWrap = document.createElement("label");
+        const fillOnCb = document.createElement("input");
+        fillOnCb.type = "checkbox";
+        fillOnCb.checked = s.fill;
+        fillOnCb.addEventListener("change", () => {
+          s.fill = fillOnCb.checked;
+          swatch.style.background = s.fill ? s.fillColor : s.color;
+          applyStyleForCategory(cat);
+        });
+        fillOnWrap.append(fillOnCb, document.createTextNode("Fill"));
+
+        controls.append(strokeWrap, fillWrap, widthWrap, opWrap, fillOnWrap);
+        card.append(header, controls);
+        areaLayerListEl.appendChild(card);
       }
     }
 
     document.getElementById("areas-all").addEventListener("click", () => {
-      for (const e of areaEntries) activeAreaCategories.add(e.category);
-      areaLayerListEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = true));
+      areaLayerListEl.querySelectorAll('input[type="checkbox"][data-category]').forEach((cb) => {
+        cb.checked = true;
+        activeAreaCategories.add(cb.dataset.category);
+      });
       syncAreaVisibility();
     });
 
     document.getElementById("areas-none").addEventListener("click", () => {
       activeAreaCategories.clear();
-      areaLayerListEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+      areaLayerListEl.querySelectorAll('input[type="checkbox"][data-category]').forEach((cb) => {
+        cb.checked = false;
+      });
       syncAreaVisibility();
+    });
+
+    document.getElementById("st-apply-reset").addEventListener("click", () => {
+      categoryStyles.clear();
+      applyAllCategoryStyles();
+      renderAreaLayerControls();
     });
 
     function renderPlantStatusControls() {
@@ -472,10 +587,9 @@
       if (raw) {
         if (raw.includes("deck")) return "deck";
         if (raw.includes("build") || raw.includes("house") || raw.includes("shed") || raw.includes("struct")) return "buildings";
-        if (raw.includes("path") || raw.includes("trail") || raw.includes("walk")) return "pathways";
         if (raw.includes("pave") || raw.includes("drive") || raw.includes("concrete") || raw.includes("patio") || raw.includes("asphalt")) return "pavement";
-        if (raw.includes("bed") || raw.includes("garden") || raw.includes("planter")) return "beds";
-        if (raw.includes("fence") || raw.includes("wall")) return "fences";
+        if (raw.includes("path") || raw.includes("trail") || raw.includes("walk")) return "pathways";
+        if (raw.includes("fence") || raw.includes("wall") || raw.includes("gate")) return "fences";
         return raw;
       }
       return geomType === "LineString" ? "pathways" : "other";
@@ -639,17 +753,25 @@
         try { geom = JSON.parse(rawJson); } catch { continue; }
         const isLine = geom.type === "LineString";
         const category = normalizeAreaCategory(cells, headers, geom.type);
+        const s = getCategoryStyle(category);
 
         const layer = isLine
           ? L.polyline(geom.coordinates.map(([lon, lat]) => [lat, lon]), {
-              color: DEFAULT_AREA_STYLE.color,
-              weight: DEFAULT_AREA_STYLE.weight,
-              opacity: DEFAULT_AREA_STYLE.opacity,
-              dashArray: "6,4",
+              color: s.color,
+              weight: s.weight,
+              opacity: s.opacity,
+              dashArray: category === "pathways" ? "6,4" : null,
               fill: false
             })
           : L.geoJSON({ type: "Feature", properties: {}, geometry: geom }, {
-              style: { ...DEFAULT_AREA_STYLE }
+              style: {
+                color: s.color,
+                fillColor: s.fillColor,
+                weight: s.weight,
+                opacity: s.opacity,
+                fill: s.fill,
+                fillOpacity: s.fill ? s.fillOpacity : 0
+              }
             });
 
         const popup = buildPopup(headers, cells);
@@ -664,7 +786,6 @@
       }
 
       renderAreaLayerControls();
-      applyAreaStyles();
       return count;
     }
 
