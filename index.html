@@ -227,41 +227,12 @@
       cursor: pointer;
     }
     .btn-small:hover { background: #e2e8f0; }
-    .btn-primary {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-    .btn-primary:hover { background: #1e293b; }
 
-    #export-output {
-      display: none;
-      width: 100%;
-      min-height: 110px;
-      margin-top: 6px;
-      padding: 6px;
-      font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      background: #f8fafc;
-      color: #0f172a;
-      resize: vertical;
-    }
-
-    /* Ground-locked SVG overlays inside Leaflet's overlayPane */
+    /* Native Leaflet imageOverlay animated by overlayPane */
     .plant-ground-overlay {
-      transform-origin: 0 0;
-      will-change: transform;
+      object-fit: contain;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
       cursor: pointer;
-    }
-    .plant-ground-overlay img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      user-select: none;
-      -webkit-user-drag: none;
     }
   </style>
 </head>
@@ -293,10 +264,7 @@
           <div class="style-actions">
             <button type="button" class="btn-small" id="areas-all">All On</button>
             <button type="button" class="btn-small" id="areas-none">All Off</button>
-            <button type="button" class="btn-small" id="st-apply-reset">Reset Temp</button>
-            <button type="button" class="btn-small btn-primary" id="st-export">Export Styles</button>
           </div>
-          <textarea id="export-output" readonly aria-label="Exported category styles JSON"></textarea>
         </div>
 
         <div>
@@ -336,15 +304,11 @@
     );
 
     const areasLayer = L.layerGroup().addTo(map);
-    const plantsPane = map.createPane("plantsGroundPane");
-    plantsPane.style.zIndex = 450;
 
     const mapEl = document.getElementById("map");
     const statusEl = document.getElementById("status");
     const areaLayerListEl = document.getElementById("area-layer-list");
     const plantStatusListEl = document.getElementById("plant-status-list");
-    const exportOutputEl = document.getElementById("export-output");
-    const exportBtnEl = document.getElementById("st-export");
 
     const bounds = [];
     const plantEntries = [];
@@ -436,11 +400,6 @@
       }
     }
 
-    function applyAllCategoryStyles() {
-      const seen = new Set([...CATEGORY_ORDER, "other", ...areaEntries.map((e) => e.category)]);
-      for (const cat of seen) applyStyleForCategory(cat);
-    }
-
     function syncAreaVisibility() {
       for (const entry of areaEntries) {
         const show = activeAreaCategories.has(entry.category);
@@ -452,11 +411,11 @@
     function syncPlantVisibility() {
       for (const entry of plantEntries) {
         const show = activePlantStatuses.has(entry.status);
-        entry.el.style.display = show ? "block" : "none";
+        if (show && !map.hasLayer(entry.overlay)) entry.overlay.addTo(map);
+        if (!show && map.hasLayer(entry.overlay)) map.removeLayer(entry.overlay);
       }
     }
 
-    // Compute geographic bounding box (SW, NE) for a circle of diameterMeters centered at (lat, lon)
     function diameterToLatLngBounds(lat, lon, diameterMeters) {
       const radiusM = diameterMeters / 2;
       const dLat = (radiusM / 6378137) * (180 / Math.PI);
@@ -465,43 +424,14 @@
       return L.latLngBounds([lat - dLat, lon - dLon], [lat + dLat, lon + dLon]);
     }
 
-    function positionPlantOverlay(entry) {
+    function updatePlantOverlayBounds(entry) {
       const diameterMeters = sizeMode === "full" ? entry.fullDiamM : entry.currentDiamM;
-      const b = diameterToLatLngBounds(entry.lat, entry.lon, diameterMeters);
-      const topLeft = map.latLngToLayerPoint(b.getNorthWest());
-      const bottomRight = map.latLngToLayerPoint(b.getSouthEast());
-      const width = Math.max(2, bottomRight.x - topLeft.x);
-      const height = Math.max(2, bottomRight.y - topLeft.y);
-
-      entry.el.style.left = `${topLeft.x}px`;
-      entry.el.style.top = `${topLeft.y}px`;
-      entry.el.style.width = `${width}px`;
-      entry.el.style.height = `${height}px`;
+      entry.overlay.setBounds(diameterToLatLngBounds(entry.lat, entry.lon, diameterMeters));
     }
 
-    function repositionAllPlants() {
-      for (const entry of plantEntries) positionPlantOverlay(entry);
+    function refreshAllPlantOverlays() {
+      for (const entry of plantEntries) updatePlantOverlayBounds(entry);
     }
-
-    // Smoothly scale Leaflet's overlayPane during CSS zoom animations so sprites zoom like ground artwork
-    function syncOverlayZoomAnim(e) {
-      const scale = map.getZoomScale(e.zoom, map._animateToZoom || map.getZoom());
-      const offset = map._latLngBoundsToNewLayerBounds(map.getBounds(), e.zoom, e.center).min;
-      L.DomUtil.setTransform(plantsPane, offset, scale);
-    }
-
-    map.on("zoomanim", (e) => {
-      const scale = map.getZoomScale(e.zoom, map._animateToZoom || map.getZoom());
-      const centerLayer = map.latLngToLayerPoint(e.center);
-      const animCenter = map._latLngToNewLayerPoint(e.center, e.zoom, map.getCenter());
-      const offset = centerLayer.subtract(animCenter.multiplyBy(scale));
-      L.DomUtil.setTransform(plantsPane, offset, scale);
-    });
-
-    map.on("zoomend moveend viewreset", () => {
-      L.DomUtil.setTransform(plantsPane, new L.Point(0, 0), 1);
-      repositionAllPlants();
-    });
 
     function renderAreaLayerControls() {
       const counts = new Map();
@@ -687,30 +617,6 @@
       syncAreaVisibility();
     });
 
-    document.getElementById("st-apply-reset").addEventListener("click", () => {
-      tempCategoryStyles.clear();
-      applyAllCategoryStyles();
-      renderAreaLayerControls();
-    });
-
-    exportBtnEl.addEventListener("click", async () => {
-      const exported = {};
-      const keys = new Set([...CATEGORY_ORDER, "other", ...tempCategoryStyles.keys()]);
-      for (const k of keys) {
-        exported[k] = getCategoryStyle(k);
-      }
-      const json = JSON.stringify(exported, null, 2);
-      exportOutputEl.value = json;
-      exportOutputEl.style.display = "block";
-      exportOutputEl.select();
-      try {
-        await navigator.clipboard.writeText(json);
-        const orig = exportBtnEl.textContent;
-        exportBtnEl.textContent = "Copied!";
-        setTimeout(() => (exportBtnEl.textContent = orig), 1500);
-      } catch {}
-    });
-
     function renderPlantStatusControls() {
       const counts = new Map();
       for (const e of plantEntries) counts.set(e.status, (counts.get(e.status) || 0) + 1);
@@ -768,7 +674,7 @@
       radio.addEventListener("change", () => {
         if (!radio.checked) return;
         sizeMode = radio.value;
-        repositionAllPlants();
+        refreshAllPlantOverlays();
       });
     });
 
@@ -1022,29 +928,24 @@
         const status = normalizePlantStatus(statusIdx >= 0 ? cells[statusIdx] : "");
         const sizes = parsePlantSizes(cells, headers);
 
-        const el = document.createElement("div");
-        el.className = "plant-ground-overlay";
-        el.style.position = "absolute";
-
-        const img = document.createElement("img");
-        img.src = DEFAULT_ICON_URL;
-        img.alt = species || "plant";
-        img.decoding = "async";
-        el.appendChild(img);
+        const initialBounds = diameterToLatLngBounds(pt.lat, pt.lon, sizes.current);
+        const overlay = L.imageOverlay(DEFAULT_ICON_URL, initialBounds, {
+          interactive: true,
+          alt: species || "plant",
+          errorOverlayUrl: DEFAULT_ICON_URL,
+          className: "plant-ground-overlay"
+        }).addTo(map);
 
         const popupHtml = buildPopup(headers, cells);
         if (popupHtml) {
-          el.addEventListener("click", (ev) => {
-            ev.stopPropagation();
+          overlay.on("click", (ev) => {
+            L.DomEvent.stopPropagation(ev);
             L.popup().setLatLng([pt.lat, pt.lon]).setContent(popupHtml).openOn(map);
           });
         }
 
-        plantsPane.appendChild(el);
-
         const entry = {
-          el,
-          img,
+          overlay,
           lat: pt.lat,
           lon: pt.lon,
           alt: species || "plant",
@@ -1054,17 +955,12 @@
           iconUrl: DEFAULT_ICON_URL
         };
         plantEntries.push(entry);
-        positionPlantOverlay(entry);
 
         pendingLookups.push(
           resolveUniqueIconUrl(species, explicitIcon).then((url) => {
             if (url !== entry.iconUrl) {
               entry.iconUrl = url;
-              img.onerror = () => {
-                img.onerror = null;
-                img.src = DEFAULT_ICON_URL;
-              };
-              img.src = url;
+              overlay.setUrl(url);
             }
           })
         );
@@ -1098,7 +994,7 @@
         notes.push(e.message);
       }
       if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 22 });
-      repositionAllPlants();
+      refreshAllPlantOverlays();
       statusEl.textContent = notes.join(" · ");
     })();
   </script>
