@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Landscaping Map Viewer</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #map { width: 100%; height: 100%; }
@@ -244,7 +245,7 @@
         <strong>Basemap:</strong>
         <label><input type="radio" name="basemap" value="none" /> None</label>
         <label><input type="radio" name="basemap" value="aerial" /> Aerial</label>
-        <label><input type="radio" name="basemap" value="osm" checked /> OSM</label>
+        <label><input type="radio" name="basemap" value="osm" checked /> Vector</label>
       </div>
       <div class="hud-group" role="radiogroup" aria-label="Plant size mode">
         <strong>Size:</strong>
@@ -279,6 +280,8 @@
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
   <script>
     const PLANTS_TSV = "tab-separated.tsv";
@@ -293,10 +296,11 @@
       maxZoom: 27
     });
 
-    const osmLayer = L.tileLayer(
-      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      { maxNativeZoom: 19, maxZoom: 27, attribution: "&copy; OpenStreetMap contributors" }
-    ).addTo(map);
+    // Crisp vector basemap via MapLibre GL (OpenFreeMap / OpenStreetMap vector data)
+    const vectorLayer = L.maplibreGL({
+      style: "https://tiles.openfreemap.org/styles/positron",
+      interactive: false
+    }).addTo(map);
 
     const aerialLayer = L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -657,10 +661,10 @@
     }
 
     function applyBasemap(mode) {
-      map.removeLayer(osmLayer);
+      map.removeLayer(vectorLayer);
       map.removeLayer(aerialLayer);
       mapEl.classList.toggle("no-basemap", mode === "none");
-      if (mode === "osm") osmLayer.addTo(map);
+      if (mode === "osm") vectorLayer.addTo(map);
       if (mode === "aerial") aerialLayer.addTo(map);
     }
 
